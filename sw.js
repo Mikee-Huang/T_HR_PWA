@@ -38,7 +38,7 @@ async function verifySnapshot(current) {
     const response = await current.cache.match(new URL(name, SCOPE_URL).href);
     if (!response || await checksum(response) !== snapshot.hashes[name]) throw new Error('INVALID_ASSET');
   }
-  return { release: current.release };
+  return { release: current.release, dataHash: snapshot.hashes['employees.enc'] };
 }
 
 /** 只取得已完整下載且已提交的快照；不因一般查詢自動連線。 */
@@ -114,16 +114,25 @@ async function downloadSnapshot(type) {
     }
     const htmlHash = await checksum(htmlResponse.clone());
     await candidate.put(INDEX, htmlResponse);
-    await verifySnapshot({ release, htmlHash, cache: candidate });
+    const verified = await verifySnapshot({ release, htmlHash, cache: candidate });
     const metadata = await caches.open(META_CACHE);
     await metadata.put(POINTER, new Response(JSON.stringify({ release, htmlHash, name: candidateName })));
     committed = true;
+    // 切換成功後通知同一路徑的舊分頁上鎖。訊息只包含公開的版本識別資訊。
+    if (current && current.release !== release) {
+      try {
+        const clients = await self.clients.matchAll({ type:'window' });
+        for (const client of clients) {
+          if (client.url.startsWith(SCOPE_URL.href)) client.postMessage({ type:'DIRECTORY_CHANGED', ...verified });
+        }
+      } catch { /* 頁面仍會在解鎖與手動驗證時核對版本。 */ }
+    }
     // 刪除的僅為本應用程式自己建立的舊快照，不碰同源其他應用程式的 cache。
     try {
       const names = await caches.keys();
       await Promise.all(names.filter(name => name.startsWith(PREFIX) && name !== META_CACHE && name !== candidateName).map(name => caches.delete(name)));
     } catch { /* 已切換成功，舊密文留待下一次更新清理。 */ }
-    return { release };
+    return verified;
   } finally {
     clearTimeout(timeout);
     abort.abort();

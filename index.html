@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="directory-release" content="5092d71fb538bddc108a406e">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jz5pRIaZD3U+UgJxzRo0Ez/eE+sfWe/CDQmFs3MdnSM=' 'sha256-rzZcX3lxKrIFqHV6O5umkY7mecwI9Mf+ltUE94N1Jjc=' 'sha256-YK6y98nIFKrY+4aDwyeL3lUmYOhvko8VqOhikUwwcTc='; style-src 'sha256-2qY0WGyDrLuzm1v5CS9HpGk0MVwSzMsjZLoJtDZKrmU='; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="directory-release" content="03ba8f39eec9498b74d250d9">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aqBaaRIFe/weqhlQOU6Dle4lHkID4pYUntxxbOexrx0=' 'sha256-WgpLYmx7GOLdjILEAEbtOE/+/iQckfQLx14VKq/uZYc=' 'sha256-+1KkgaZdob+4TUbvEPj49ryvUK6j5yS5LE0Ilxh83aE='; style-src 'sha256-cpGooE1WkFeXhBNznPeCkmBTOJ80thGrY2AIHIgF8TY='; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
   <meta name="theme-color" content="#ffffff">
   <meta name="color-scheme" content="light">
   <title>員工通訊錄</title>
@@ -89,8 +89,18 @@
     .unlock { max-width:400px; margin:36px auto 44px; }
     .unlock label { display:block; font-weight:600; margin-bottom:8px; }
     .unlock input,.unlock button { width:100%; min-height:48px; border:1px solid #b6bac1; border-radius:10px; padding:10px 14px; }
+    .unlock .opt-in { display:flex; gap:10px; align-items:center; min-height:44px; margin:8px 0 0; cursor:pointer; font-size:14px; font-weight:500; }
+    .opt-in input { width:20px; height:20px; min-height:0; margin:0; flex:none; accent-color:var(--accent); }
     .unlock button { margin-top:16px; background:var(--accent); color:#fff; border:none; font-weight:600; }
     .unlock button:disabled { background:#58697e; cursor:wait; }
+    #quick-entry { margin-bottom:24px; padding-bottom:20px; border-bottom:1px solid var(--line); }
+    #quick-entry button { margin-top:0; display:flex; gap:10px; align-items:center; justify-content:center; }
+    #quick-entry:not([hidden]) ~ #submit { background:#fff; color:var(--accent); border:1px solid currentColor; }
+    #quick-entry:not([hidden]) ~ #submit:disabled { color:var(--muted); }
+    .quick-options { padding:12px 16px 6px; background:var(--surface); border-radius:12px; margin-bottom:18px; }
+    .quick-options p,#quick-entry p { font-size:14px; line-height:1.55; color:var(--muted); margin:4px 0; }
+    #quick-entry p { margin:10px 0 0; }
+    .quick-options button { margin-left:-12px; font-weight:600; }
     #notice { color:#923323; line-height:1.6; font-size:14px; }
     .directory-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
     .directory-heading h1 { font-size:clamp(22px,5vw,32px); }
@@ -133,12 +143,29 @@
       </div>
       <p class="demo" id="demo" data-i18n="Directory_Demo" hidden></p>
       <form class="unlock" id="unlock" autocomplete="off">
+        <div id="quick-entry" hidden>
+          <button id="quick" type="button" aria-describedby="quick-hint">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3M8 9v1m8-1v1m-4-1v4h-1m-3 2q4 4 8 0"/></svg>
+            <span id="quick-label" data-i18n="Directory_QuickUnlock"></span>
+          </button>
+          <p id="quick-hint" data-i18n="Directory_QuickHint"></p>
+        </div>
         <label for="passphrase" data-i18n="Directory_Passphrase"></label>
         <input type="password" id="passphrase" required maxlength="512" autocomplete="off" aria-describedby="notice">
+        <label class="opt-in" id="opt-in" hidden>
+          <input type="checkbox" id="setup-quick" autocomplete="off">
+          <span data-i18n="Directory_QuickOptIn"></span>
+        </label>
         <button type="submit" id="submit" disabled data-i18n="Directory_Unlock"></button>
         <p id="notice" role="alert"></p>
       </form>
       <section id="directory" hidden>
+      <div id="quick-options" class="quick-options" hidden>
+        <p id="quick-status" role="status"></p>
+        <button type="button" class="text-button" id="enroll"></button>
+        <button type="button" class="text-button" id="forget" data-i18n="Directory_QuickDisable" hidden></button>
+        <button type="button" class="text-button" id="cancel-enroll" data-i18n="Directory_QuickCancel" hidden></button>
+      </div>
       <p class="subtitle" data-i18n="Directory_Subtitle"></p>
       <label class="sr-only" for="search" data-i18n="Directory_Search"></label>
       <div class="search">
@@ -173,8 +200,8 @@
     <div class="detail-header"><span data-i18n="Directory_Detail"></span><button id="close" class="icon-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div>
     <div class="detail-body"><div id="detail-avatar" class="avatar" aria-hidden="true"></div><h2 id="detail-name"></h2><p id="detail-subtitle" class="detail-subtitle"></p><dl id="detail-fields" class="detail-fields"></dl></div>
   </dialog>
-  <script id="snapshot" type="application/json">{"version":"0.2.0","release":"5092d71fb538bddc108a406e","builtAt":"2026-12-29T08:45:51.242Z","demo":false,"hashes":{"employees.enc":"71271d9cae50e05d31470dc2a614e2d9e4a8e5a3ee42760672f916762c411342","manifest.webmanifest":"0c41522fb0d38dbf7acbcf461b718c4461ef2e7ee80eaf528357932b88dccb3f","icon-192.png":"bbb013f7d569e6b2ceffc04fce4413f1aede06a90a57cb5c4b5c753d2d0cbb20","icon-512.png":"328dd47785426af9306fa7f71699fe306d1e28c10f0e4e44fe00fb1561a84358"}}</script>
-  <script id="messages" type="application/json">{"zh-TW":{"Directory_Title":"員工通訊錄","Directory_Skip":"跳至通訊錄搜尋","Directory_Subtitle":"在手機裡，找到要聯絡的人。","Directory_Language":"介面語言","Directory_Search":"搜尋聯絡人","Directory_SearchPlaceholder":"姓名、部門、電話或 Email","Directory_Clear":"清除搜尋","Directory_Department":"部門","Directory_AllDepartments":"全部部門","Directory_Count":"{shown} / {total} 位聯絡人","Directory_More":"顯示更多聯絡人","Directory_EmptyTitle":"找不到符合的聯絡人","Directory_EmptyBody":"試試其他關鍵字，或改選全部部門。","Directory_EmptyReset":"重設搜尋與篩選","Directory_NoContacts":"這一版尚未加入聯絡人","Directory_NoContactsBody":"請向通訊錄維護人員取得新版。","Directory_Demo":"目前使用示範檔案。","Directory_Detail":"聯絡資訊","Directory_Close":"關閉聯絡資訊","Directory_UserNo":"員工編號","Directory_CName":"中文姓名","Directory_EName":"英文姓名","Directory_Phone":"手機","Directory_Email":"Email","Directory_Office":"辦公室","Directory_DeptNo":"部門代碼","Directory_NotProvided":"未提供","Directory_Call":"撥打電話","Directory_SendMail":"撰寫 Email","Directory_BackToTop":"回到頂端","Directory_BuiltAt":"資料產生於 {date}","Directory_Version":"版本 {version} · {release}","Directory_Snapshot":"名單已加密，閒置 5 分鐘後自動上鎖。","Directory_Help":"安裝與更新","Directory_HelpAndroid":"Android：在 Chrome 選擇安裝應用程式或加入主畫面。保持連線，從主畫面開啟並驗證離線資料。","Directory_HelpIOS":"iPhone：用 Safari 分享並加入主畫面。保持連線，從主畫面重新開啟並驗證離線資料。","Directory_HelpUpdate":"維護人員發布新版後，按「下載新版」下載完整名單。請確定使用公司核准的下載網址。","Directory_HelpNetwork":"PWA 首次安裝與更新需要連線；瀏覽器仍可能檢查程式版本。下載後的名單無法保證遠端撤回。","Directory_LocalFile":"請透過 HTTPS 網站安裝，單獨開啟 HTML 無法解鎖。","Directory_Install":"安裝到手機","Directory_Download":"下載新版","Directory_Downloading":"正在下載…","Directory_Preparing":"正在準備離線使用…","Directory_Ready":"已驗證本機版本與離線檔案。請從主畫面以飛航模式重開並解鎖確認。","Directory_Unavailable":"離線資料不完整。請連線後重試，若網站已關閉請聯絡維護人員。","Directory_UpdateFailed":"無法確認更新完成，請驗證離線資料並檢查來源。","Directory_Latest":"目前已是下載來源提供的最新版本。","Directory_InstallFailed":"未能啟動安裝，請使用瀏覽器選單加入主畫面。","Directory_LoadFailed":"通訊錄無法載入，請重新取得完整檔案。","Directory_NoScript":"此通訊錄需要啟用 JavaScript 才能查詢。","Directory_Passphrase":"共用密碼","Directory_Unlock":"解鎖通訊錄","Directory_Unlocking":"正在解密…","Directory_Lock":"立即上鎖","Directory_Expired":"閒置已達 5 分鐘，請重新解鎖。","Directory_Wrong":"密碼錯誤或資料無法解密，請確認後重試。","Directory_Verify":"驗證離線資料","Directory_Persistent":"裝置已允許持久儲存，清除網站資料仍會移除名單。","Directory_Temporary":"未確認持久儲存，裝置可能自動清除離線資料。","Directory_Changed":"本機版本已變更，請重新開啟通訊錄。","Directory_Checking":"正在驗證離線資料…","Directory_Blocked":"請使用支援加密及離線儲存的瀏覽器，透過 HTTPS 網站開啟。","Build_Prompt":"請輸入共用長密碼（至少 16 字元，輸入不顯示）","Build_Confirm":"請再次輸入密碼","Build_Length":"請輸入至少 16 個字元的長密碼，上限 512 個 UTF-16 單位。","Build_Cancelled":"未完成密碼輸入。","Build_Mismatch":"兩次密碼不一致。","Build_Size":"加密檔超過 50 MiB，請減少資料量。"},"en-US":{"Directory_Title":"Employee directory","Directory_Skip":"Skip to directory search","Directory_Subtitle":"Find the people you need, on your phone.","Directory_Language":"Interface language","Directory_Search":"Search contacts","Directory_SearchPlaceholder":"Name, department, phone or email","Directory_Clear":"Clear search","Directory_Department":"Department","Directory_AllDepartments":"All departments","Directory_Count":"{shown} / {total} contacts","Directory_More":"Show more contacts","Directory_EmptyTitle":"No matching contacts","Directory_EmptyBody":"Try another keyword or choose all departments.","Directory_EmptyReset":"Reset search and filters","Directory_NoContacts":"No contacts in this version","Directory_NoContactsBody":"Ask the directory maintainer for an updated copy.","Directory_Demo":"Using the sample file.","Directory_Detail":"Contact details","Directory_Close":"Close contact details","Directory_UserNo":"Employee ID","Directory_CName":"Chinese name","Directory_EName":"English name","Directory_Phone":"Mobile","Directory_Email":"Email","Directory_Office":"Office","Directory_DeptNo":"Department code","Directory_NotProvided":"Not provided","Directory_Call":"Call","Directory_SendMail":"Write email","Directory_BackToTop":"Back to top","Directory_BuiltAt":"Data generated {date}","Directory_Version":"Version {version} · {release}","Directory_Snapshot":"Encrypted directory. Locks after 5 minutes of inactivity.","Directory_Help":"Install and update","Directory_HelpAndroid":"Android: in Chrome, install the app or add it to your home screen. Stay online, open from the home screen and verify offline data.","Directory_HelpIOS":"iPhone: in Safari, choose Share, then Add to Home Screen. Stay online, reopen from the home screen and verify offline data.","Directory_HelpUpdate":"After the maintainer publishes a new version, select Download update to download the complete directory. Use your company-approved download address.","Directory_HelpNetwork":"Initial PWA installation and updates need a connection. Your browser may still check the app version. Downloaded directories cannot be reliably revoked remotely.","Directory_LocalFile":"Install over HTTPS. A standalone HTML file cannot unlock the directory.","Directory_Install":"Install on phone","Directory_Download":"Download update","Directory_Downloading":"Downloading…","Directory_Preparing":"Preparing offline access…","Directory_Ready":"Local version and offline files verified. Reopen from the home screen in airplane mode and unlock to confirm.","Directory_Unavailable":"Offline data is incomplete. Retry online or contact the maintainer if the site is closed.","Directory_UpdateFailed":"Update could not be confirmed. Verify offline data and check the source.","Directory_Latest":"You have the latest version available from this download source.","Directory_InstallFailed":"Installation could not be started. Use your browser menu to add the app to your home screen.","Directory_LoadFailed":"The directory could not be loaded. Obtain a complete copy of the file.","Directory_NoScript":"Enable JavaScript to search this directory.","Directory_Passphrase":"Shared passphrase","Directory_Unlock":"Unlock directory","Directory_Unlocking":"Unlocking…","Directory_Lock":"Lock now","Directory_Expired":"Locked after 5 minutes of inactivity. Unlock again to continue.","Directory_Wrong":"Incorrect passphrase or unreadable data. Check and retry.","Directory_Verify":"Verify offline data","Directory_Persistent":"Persistent storage granted. Clearing site data still removes the directory.","Directory_Temporary":"Persistent storage is not confirmed. Your device may remove offline data.","Directory_Changed":"The stored version has changed. Reopen the directory.","Directory_Checking":"Verifying offline data…","Directory_Blocked":"Use HTTPS and a browser with encryption and offline storage support.","Build_Prompt":"Enter a shared passphrase (at least 16 characters, hidden)","Build_Confirm":"Repeat the passphrase","Build_Length":"Use at least 16 characters and at most 512 UTF-16 units.","Build_Cancelled":"Passphrase entry cancelled.","Build_Mismatch":"Passphrases do not match.","Build_Size":"Encrypted file exceeds 50 MiB. Reduce the directory size."}}</script>
+  <script id="snapshot" type="application/json">{"version":"0.3.0","release":"03ba8f39eec9498b74d250d9","builtAt":"2026-12-29T08:45:51.242Z","demo":false,"hashes":{"employees.enc":"71271d9cae50e05d31470dc2a614e2d9e4a8e5a3ee42760672f916762c411342","manifest.webmanifest":"0c41522fb0d38dbf7acbcf461b718c4461ef2e7ee80eaf528357932b88dccb3f","icon-192.png":"bbb013f7d569e6b2ceffc04fce4413f1aede06a90a57cb5c4b5c753d2d0cbb20","icon-512.png":"328dd47785426af9306fa7f71699fe306d1e28c10f0e4e44fe00fb1561a84358"}}</script>
+  <script id="messages" type="application/json">{"zh-TW":{"Directory_Title":"員工通訊錄","Directory_Skip":"跳至通訊錄搜尋","Directory_Subtitle":"在手機裡，找到要聯絡的人。","Directory_Language":"介面語言","Directory_Search":"搜尋聯絡人","Directory_SearchPlaceholder":"姓名、部門、電話或 Email","Directory_Clear":"清除搜尋","Directory_Department":"部門","Directory_AllDepartments":"全部部門","Directory_Count":"{shown} / {total} 位聯絡人","Directory_More":"顯示更多聯絡人","Directory_EmptyTitle":"找不到符合的聯絡人","Directory_EmptyBody":"試試其他關鍵字，或改選全部部門。","Directory_EmptyReset":"重設搜尋與篩選","Directory_NoContacts":"這一版尚未加入聯絡人","Directory_NoContactsBody":"請向通訊錄維護人員取得新版。","Directory_Demo":"目前使用示範檔案。","Directory_Detail":"聯絡資訊","Directory_Close":"關閉聯絡資訊","Directory_UserNo":"員工編號","Directory_CName":"中文姓名","Directory_EName":"英文姓名","Directory_Phone":"手機","Directory_Email":"Email","Directory_Office":"辦公室","Directory_DeptNo":"部門代碼","Directory_NotProvided":"未提供","Directory_Call":"撥打電話","Directory_SendMail":"撰寫 Email","Directory_BackToTop":"回到頂端","Directory_BuiltAt":"資料產生於 {date}","Directory_Version":"版本 {version} · {release}","Directory_Snapshot":"名單已加密，閒置 5 分鐘後自動上鎖。","Directory_Help":"安裝與更新","Directory_HelpAndroid":"Android：在 Chrome 選擇安裝應用程式或加入主畫面。保持連線，從主畫面開啟並驗證離線資料。","Directory_HelpIOS":"iPhone：用 Safari 分享並加入主畫面。保持連線，從主畫面重新開啟並驗證離線資料。","Directory_HelpUpdate":"維護人員發布新版後，按「下載新版」下載完整名單。請確定使用公司核准的下載網址。","Directory_HelpNetwork":"PWA 首次安裝與更新需要連線；瀏覽器仍可能檢查程式版本。下載後的名單無法保證遠端撤回。","Directory_LocalFile":"請透過 HTTPS 網站安裝，單獨開啟 HTML 無法解鎖。","Directory_Install":"安裝到手機","Directory_Download":"下載新版","Directory_Downloading":"正在下載…","Directory_Preparing":"正在準備離線使用…","Directory_Ready":"已驗證本機版本與離線檔案。請從主畫面以飛航模式重開並解鎖確認。","Directory_Unavailable":"離線資料不完整。請連線後重試，若網站已關閉請聯絡維護人員。","Directory_UpdateFailed":"無法確認更新完成，請驗證離線資料並檢查來源。","Directory_Latest":"目前已是下載來源提供的最新版本。","Directory_InstallFailed":"未能啟動安裝，請使用瀏覽器選單加入主畫面。","Directory_LoadFailed":"通訊錄無法載入，請重新取得完整檔案。","Directory_NoScript":"此通訊錄需要啟用 JavaScript 才能查詢。","Directory_Passphrase":"共用密碼","Directory_Unlock":"解鎖通訊錄","Directory_Unlocking":"正在解密…","Directory_Lock":"立即上鎖","Directory_Expired":"閒置已達 5 分鐘，請重新解鎖。","Directory_Wrong":"密碼錯誤或資料無法解密，請確認後重試。","Directory_Verify":"驗證離線資料","Directory_Persistent":"裝置已允許持久儲存，清除網站資料仍會移除名單。","Directory_Temporary":"未確認持久儲存，裝置可能自動清除離線資料。","Directory_Changed":"本機版本已變更，請重新開啟通訊錄。","Directory_Checking":"正在驗證離線資料…","Directory_Blocked":"請使用支援加密及離線儲存的瀏覽器，透過 HTTPS 網站開啟。","Build_Prompt":"請輸入共用長密碼（至少 16 字元，輸入不顯示）","Build_Confirm":"請再次輸入密碼","Build_Length":"請輸入至少 16 個字元的長密碼，上限 512 個 UTF-16 單位。","Build_Cancelled":"未完成密碼輸入。","Build_Mismatch":"兩次密碼不一致。","Build_Size":"加密檔超過 50 MiB，請減少資料量。","Directory_QuickUnlock":"使用通行密鑰解鎖","Directory_QuickHint":"依裝置支援使用 Face ID、指紋或裝置密碼。也可以直接輸入共用密碼。","Directory_QuickEnable":"設定快速解鎖","Directory_QuickPending":"通行密鑰已建立。請再驗證一次，完成本機設定。","Directory_QuickConfirm":"驗證並啟用","Directory_QuickEnabled":"已啟用通行密鑰。仍可使用共用密碼解鎖。","Directory_QuickOffer":"僅限個人裝置。請在 2 分鐘內完成設定，之後可使用 Face ID、指紋或裝置密碼。","Directory_QuickDisable":"停用快速解鎖","Directory_QuickCancel":"取消設定","Directory_QuickRemoveConfirm":"停用此瀏覽器的快速解鎖？下次請用共用密碼。系統保管的通行密鑰不會被刪除。","Directory_QuickRemoved":"已停用。下次請用共用密碼解鎖。","Directory_QuickRemoveFailed":"無法停用快速解鎖，請檢查網站儲存權限後重試。","Directory_QuickWaiting":"等待裝置驗證…","Directory_QuickUsePassword":"改用共用密碼","Directory_QuickFallback":"未能完成裝置驗證。請用共用密碼解鎖，或再試一次。","Directory_QuickSetupFailed":"尚未啟用快速解鎖。可以再試一次，或繼續使用共用密碼。","Directory_QuickUnsupported":"此通行密鑰不支援快速解鎖。請使用共用密碼，可從密碼管理器移除未使用的通行密鑰。","Build_InvalidSnapshot":"請使用 data/ 內同一版本的 index.html 與 employees.enc，並確認兩個檔案完整。","Build_Reused":"已沿用原密文，未讀取明文名單。程式 {version}，版本 {release}。","Directory_QuickOptIn":"解鎖後設定快速解鎖（選用）","Directory_QuickCancelled":"設定已取消或逾時。請上鎖後重新勾選設定。若系統已建立通行密鑰，可到密碼管理器移除。"},"en-US":{"Directory_Title":"Employee directory","Directory_Skip":"Skip to directory search","Directory_Subtitle":"Find the people you need, on your phone.","Directory_Language":"Interface language","Directory_Search":"Search contacts","Directory_SearchPlaceholder":"Name, department, phone or email","Directory_Clear":"Clear search","Directory_Department":"Department","Directory_AllDepartments":"All departments","Directory_Count":"{shown} / {total} contacts","Directory_More":"Show more contacts","Directory_EmptyTitle":"No matching contacts","Directory_EmptyBody":"Try another keyword or choose all departments.","Directory_EmptyReset":"Reset search and filters","Directory_NoContacts":"No contacts in this version","Directory_NoContactsBody":"Ask the directory maintainer for an updated copy.","Directory_Demo":"Using the sample file.","Directory_Detail":"Contact details","Directory_Close":"Close contact details","Directory_UserNo":"Employee ID","Directory_CName":"Chinese name","Directory_EName":"English name","Directory_Phone":"Mobile","Directory_Email":"Email","Directory_Office":"Office","Directory_DeptNo":"Department code","Directory_NotProvided":"Not provided","Directory_Call":"Call","Directory_SendMail":"Write email","Directory_BackToTop":"Back to top","Directory_BuiltAt":"Data generated {date}","Directory_Version":"Version {version} · {release}","Directory_Snapshot":"Encrypted directory. Locks after 5 minutes of inactivity.","Directory_Help":"Install and update","Directory_HelpAndroid":"Android: in Chrome, install the app or add it to your home screen. Stay online, open from the home screen and verify offline data.","Directory_HelpIOS":"iPhone: in Safari, choose Share, then Add to Home Screen. Stay online, reopen from the home screen and verify offline data.","Directory_HelpUpdate":"After the maintainer publishes a new version, select Download update to download the complete directory. Use your company-approved download address.","Directory_HelpNetwork":"Initial PWA installation and updates need a connection. Your browser may still check the app version. Downloaded directories cannot be reliably revoked remotely.","Directory_LocalFile":"Install over HTTPS. A standalone HTML file cannot unlock the directory.","Directory_Install":"Install on phone","Directory_Download":"Download update","Directory_Downloading":"Downloading…","Directory_Preparing":"Preparing offline access…","Directory_Ready":"Local version and offline files verified. Reopen from the home screen in airplane mode and unlock to confirm.","Directory_Unavailable":"Offline data is incomplete. Retry online or contact the maintainer if the site is closed.","Directory_UpdateFailed":"Update could not be confirmed. Verify offline data and check the source.","Directory_Latest":"You have the latest version available from this download source.","Directory_InstallFailed":"Installation could not be started. Use your browser menu to add the app to your home screen.","Directory_LoadFailed":"The directory could not be loaded. Obtain a complete copy of the file.","Directory_NoScript":"Enable JavaScript to search this directory.","Directory_Passphrase":"Shared passphrase","Directory_Unlock":"Unlock directory","Directory_Unlocking":"Unlocking…","Directory_Lock":"Lock now","Directory_Expired":"Locked after 5 minutes of inactivity. Unlock again to continue.","Directory_Wrong":"Incorrect passphrase or unreadable data. Check and retry.","Directory_Verify":"Verify offline data","Directory_Persistent":"Persistent storage granted. Clearing site data still removes the directory.","Directory_Temporary":"Persistent storage is not confirmed. Your device may remove offline data.","Directory_Changed":"The stored version has changed. Reopen the directory.","Directory_Checking":"Verifying offline data…","Directory_Blocked":"Use HTTPS and a browser with encryption and offline storage support.","Build_Prompt":"Enter a shared passphrase (at least 16 characters, hidden)","Build_Confirm":"Repeat the passphrase","Build_Length":"Use at least 16 characters and at most 512 UTF-16 units.","Build_Cancelled":"Passphrase entry cancelled.","Build_Mismatch":"Passphrases do not match.","Build_Size":"Encrypted file exceeds 50 MiB. Reduce the directory size.","Directory_QuickUnlock":"Unlock with passkey","Directory_QuickHint":"Use Face ID, a fingerprint or your device passcode, or enter the shared passphrase below.","Directory_QuickEnable":"Set up quick unlock","Directory_QuickPending":"Passkey created. Verify once more to finish setup on this device.","Directory_QuickConfirm":"Verify and enable","Directory_QuickEnabled":"Quick unlock is on. The shared passphrase still works.","Directory_QuickOffer":"Use only on your own device. Finish setup within 2 minutes to use Face ID, a fingerprint or your device passcode.","Directory_QuickDisable":"Turn off quick unlock","Directory_QuickCancel":"Cancel setup","Directory_QuickRemoveConfirm":"Turn off quick unlock here? You will need the shared passphrase next time. Your passkey stays in the system password manager.","Directory_QuickRemoved":"Quick unlock is off. Use the shared passphrase next time.","Directory_QuickRemoveFailed":"Could not turn off quick unlock. Check site storage permissions and retry.","Directory_QuickWaiting":"Waiting for device verification…","Directory_QuickUsePassword":"Use shared passphrase instead","Directory_QuickFallback":"Device verification did not finish. Enter the shared passphrase or try again.","Directory_QuickSetupFailed":"Quick unlock was not enabled. Retry or keep using the shared passphrase.","Directory_QuickUnsupported":"This passkey cannot unlock the directory. Use the shared passphrase and remove the unused passkey in your password manager.","Build_InvalidSnapshot":"Use a matching, intact index.html and employees.enc under data/.","Build_Reused":"Existing encrypted data reused without loading plaintext. App {version}, release {release}.","Directory_QuickOptIn":"Set up quick unlock after unlocking (optional)","Directory_QuickCancelled":"Setup cancelled or timed out. Lock and select setup again to retry. Remove any unused passkey from your password manager."}}</script>
   <script>
     'use strict';
     (() => {
@@ -192,6 +219,16 @@
         let lockTimer;
         let noticeKey = '';
         let storageKey = '';
+        const dataHash = snapshot.hashes['employees.enc'];
+        const bindingName = 'directory-passkey-v1:' + new URL('./', location.href).pathname;
+        let supportsQuick = false;
+        let binding = null;
+        let enrollmentKey = null;
+        let enrollmentTimer;
+        let enrollmentDeadline = 0;
+        let pendingCredential = null;
+        let promptController = null;
+        let quickStatus = '';
         let language = 'zh-TW';
         try { language = localStorage.getItem('directory-language') || language; } catch { /* 儲存空間受限時仍可查詢，語系僅不保留。 */ }
         if (!Object.hasOwn(messages, language)) language = 'zh-TW';
@@ -328,10 +365,23 @@
         }
 
         function syncButtons() {
+          const prompting = Boolean(promptController);
+          element('opt-in').hidden = !supportsQuick || !!binding;
+          element('setup-quick').disabled = unlocking || busy;
+          element('quick-entry').hidden = !(binding && supportsQuick);
+          element('quick').disabled = (unlocking && !prompting) || busy || !ready;
+          element('quick-label').textContent = text(prompting && !unlocked ? 'Directory_QuickUsePassword' : 'Directory_QuickUnlock');
+          element('quick-options').hidden = !(binding || enrollmentKey || quickStatus);
+          element('quick-status').textContent = text(quickStatus || (binding ? 'Directory_QuickEnabled' : 'Directory_QuickOffer'));
+          element('enroll').hidden = !enrollmentKey || !!binding;
+          element('enroll').disabled = prompting || busy || !ready;
+          element('enroll').textContent = text(prompting ? 'Directory_QuickWaiting' : pendingCredential ? 'Directory_QuickConfirm' : 'Directory_QuickEnable');
+          element('forget').hidden = !binding;
+          element('cancel-enroll').hidden = !enrollmentKey;
           element('submit').disabled = !ready || unlocking || busy;
           element('submit').textContent = text(unlocking ? 'Directory_Unlocking' : 'Directory_Unlock');
           element('passphrase').disabled = unlocking;
-          element('verify').disabled = element('update').disabled = busy || unlocking;
+          element('verify').disabled = element('update').disabled = busy || unlocking || prompting;
           element('update').textContent = text(busy && statusKey === 'Directory_Downloading' ? 'Directory_Downloading' : 'Directory_Download');
         }
 
@@ -344,6 +394,8 @@
         /** 清除所有可查詢的資料及明細、搜尋、篩選，令尚未完成的解密結果失效。 */
         function lock(reason = '') {
           generation++;
+          cancelEnrollment();
+          quickStatus = '';
           clearTimeout(lockTimer);
           clearTimeout(searchTimer);
           showDirectory(false);
@@ -357,10 +409,11 @@
             element(id).replaceChildren();
           }
           element('search').value = element('passphrase').value = '';
+          element('setup-quick').checked = false;
           noticeKey = reason;
           element('notice').textContent = reason ? text(reason) : '';
           syncButtons();
-          if (!document.hidden) element('passphrase').focus();
+          if (!document.hidden) (binding && supportsQuick && !reason ? element('quick') : element('passphrase')).focus();
         }
 
         /** 手機可能暫停背景計時器，回前景和任何操作前均以期限重新判斷。 */
@@ -387,9 +440,10 @@
           document.addEventListener(type, recordActivity, { capture:true, passive:true });
         }
         document.addEventListener('visibilitychange', () => {
-          if (!document.hidden) checkExpiry();
+          if (!document.hidden) { checkExpiry(); checkEnrollmentExpiry(); }
           document.documentElement.classList.toggle('concealed', document.hidden);
-          if (document.hidden && !unlocked) lock();
+          // 系統驗證視窗可能暫時遮住 PWA；解鎖結果仍須在可見頁面才會採用。
+          if (document.hidden && !unlocked && !promptController) lock();
         });
         window.addEventListener('pageshow', checkExpiry);
         window.addEventListener('pagehide', () => lock());
@@ -407,46 +461,223 @@
           return bytes;
         }
 
-        async function decryptContacts(bytes, secret) {
+        // 本機只持久保存憑證識別碼、隨機參數與經驗證加密的資料金鑰。
+        const random = length => crypto.getRandomValues(new Uint8Array(length));
+        const encode = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes)));
+        const decode = value => Uint8Array.from(atob(value), char => char.charCodeAt(0));
+
+        function loadBinding(clearPrevious = false) {
+          try {
+            const item = JSON.parse(localStorage.getItem(bindingName));
+            if (!item || item.hash !== dataHash) {
+              if (item && clearPrevious) localStorage.removeItem(bindingName);
+              return null;
+            }
+            if (typeof item.id !== 'string' || item.id.length > 2048 ||
+                !decode(item.id).length || decode(item.salt).length !== 32 ||
+                decode(item.iv).length !== 12 || decode(item.wrapped).length !== 48) return null;
+            return item;
+          } catch { return null; }
+        }
+
+        /** 平台與憑證供應者都須支援 PRF，缺少能力回報時由實際建立結果確認。 */
+        async function detectQuickUnlock() {
+          if (window.top !== window || !window.isSecureContext || !window.PublicKeyCredential ||
+              /^[\d.]+$/.test(location.hostname) || location.hostname.startsWith('[') ||
+              !navigator.credentials?.create || !navigator.credentials?.get) return;
+          try {
+            const capabilities = await PublicKeyCredential.getClientCapabilities?.();
+            if (capabilities?.['extension:prf'] === false) return;
+            if (!await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()) return;
+            localStorage.getItem(bindingName);
+            supportsQuick = true;
+            syncButtons();
+          } catch { /* 不支援快速解鎖時仍可使用共用密碼。 */ }
+        }
+
+        function cancelEnrollment() {
+          clearTimeout(enrollmentTimer);
+          enrollmentDeadline = 0;
+          promptController?.abort();
+          promptController = null;
+          pendingCredential = null;
+          enrollmentKey = null;
+        }
+
+        /** 僅在明確勾選後提供兩分鐘設定時間，持續搜尋也不延長金鑰保留期限。 */
+        function checkEnrollmentExpiry() {
+          if (!enrollmentKey || Date.now() < enrollmentDeadline) return false;
+          cancelEnrollment();
+          quickStatus = 'Directory_QuickCancelled';
+          syncButtons();
+          return true;
+        }
+
+        /** 每次請求都要求系統驗證使用者，並只接受設定時的指定憑證。 */
+        async function wrappingKey(item, signal) {
+          const credential = await navigator.credentials.get({ signal, publicKey:{
+            challenge:random(32), timeout:60000, userVerification:'required',
+            allowCredentials:[{ type:'public-key', id:decode(item.id), transports:['internal'] }],
+            extensions:{ prf:{ eval:{ first:decode(item.salt) } } }
+          } });
+          const output = credential?.getClientExtensionResults().prf?.results?.first;
+          // 驗證器資料中的旗標須同時包含使用者在場 (UP) 與已驗證 (UV)。
+          const flags = new Uint8Array(credential?.response.authenticatorData)[32];
+          if (output?.byteLength !== 32 || encode(credential.rawId) !== item.id || (flags & 5) !== 5) throw new Error('PRF_UNAVAILABLE');
+          try { return await crypto.subtle.importKey('raw', output, 'AES-GCM', false, ['wrapKey','unwrapKey']); }
+          finally { new Uint8Array(output).fill(0); }
+        }
+
+        function wrapParams(item) {
+          const context = JSON.stringify([location.origin, bindingName, item.hash, item.id]);
+          return { name:'AES-GCM', iv:decode(item.iv), additionalData:new TextEncoder().encode(context) };
+        }
+
+        /** 分兩次點擊，讓建立憑證與讀取 PRF 各自具備使用者手勢。 */
+        element('enroll').addEventListener('click', async () => {
+          if (!unlocked || !ready || !enrollmentKey || busy || promptController || binding || checkExpiry() || checkEnrollmentExpiry()) return;
+          const controller = new AbortController();
+          promptController = controller;
+          const active = () => promptController === controller && unlocked && !checkExpiry() && !checkEnrollmentExpiry();
+          syncButtons();
+          try {
+            if (!pendingCredential) {
+              const title = text('Directory_Title');
+              const account = title + ' · ' + new Date().toISOString().slice(0, 10) + ' · ' + crypto.randomUUID().slice(0, 6);
+              const credential = await navigator.credentials.create({ signal:controller.signal, publicKey:{
+                challenge:random(32), timeout:60000, rp:{ name:title },
+                user:{ id:random(32), name:account, displayName:account },
+                pubKeyCredParams:[{ type:'public-key', alg:-7 },{ type:'public-key', alg:-257 }],
+                authenticatorSelection:{ authenticatorAttachment:'platform', residentKey:'required', userVerification:'required' },
+                attestation:'none', extensions:{ prf:{} }
+              } });
+              if (!active()) return;
+              if (!credential?.getClientExtensionResults().prf?.enabled) {
+                cancelEnrollment();
+                quickStatus = 'Directory_QuickUnsupported';
+                syncButtons();
+                return;
+              }
+              pendingCredential = { id:encode(credential.rawId), hash:dataHash, salt:encode(random(32)), iv:encode(random(12)) };
+              quickStatus = 'Directory_QuickPending';
+              return;
+            }
+            const item = pendingCredential;
+            const wrapper = await wrappingKey(item, controller.signal);
+            if (!active()) return;
+            const wrapped = await crypto.subtle.wrapKey('raw', enrollmentKey, wrapper, wrapParams(item));
+            if (!active()) return;
+            localStorage.setItem(bindingName, JSON.stringify({ ...item, wrapped:encode(wrapped) }));
+            binding = loadBinding();
+            if (!binding) throw new Error('NOT_SAVED');
+            cancelEnrollment();
+            quickStatus = 'Directory_QuickEnabled';
+            syncButtons();
+          } catch {
+            if (active()) quickStatus = 'Directory_QuickSetupFailed';
+          } finally {
+            if (promptController === controller) {
+              promptController = null;
+              syncButtons();
+            }
+          }
+        });
+
+        element('cancel-enroll').addEventListener('click', () => {
+          cancelEnrollment();
+          quickStatus = 'Directory_QuickCancelled';
+          syncButtons();
+        });
+        element('forget').addEventListener('click', () => {
+          if (!unlocked || !binding || !confirm(text('Directory_QuickRemoveConfirm')) || checkExpiry()) return;
+          try {
+            if (loadBinding()?.id === binding.id) localStorage.removeItem(bindingName);
+            binding = loadBinding();
+            quickStatus = 'Directory_QuickRemoved';
+          } catch { quickStatus = 'Directory_QuickRemoveFailed'; }
+          syncButtons();
+        });
+        window.addEventListener('storage', event => {
+          if (event.key !== bindingName && event.key !== null) return;
+          binding = loadBinding();
+          lock();
+        });
+
+        async function passwordKey(bytes, secret, forEnrollment) {
           const material = await crypto.subtle.importKey('raw', secret, 'PBKDF2', false, ['deriveKey']);
-          const key = await crypto.subtle.deriveKey(
+          return crypto.subtle.deriveKey(
             { name:'PBKDF2', hash:'SHA-256', salt:bytes.subarray(0, 16), iterations:600000 },
-            material, { name:'AES-GCM', length:256 }, false, ['decrypt']
+            material, { name:'AES-GCM', length:256 }, forEnrollment, ['decrypt']
           );
+        }
+
+        async function decryptContacts(bytes, key) {
           const plain = await crypto.subtle.decrypt({ name:'AES-GCM', iv:bytes.subarray(16, 28) }, key, bytes.subarray(28));
           try { return JSON.parse(new TextDecoder('utf-8', { fatal:true }).decode(plain)); }
           finally { new Uint8Array(plain).fill(0); }
         }
 
-        element('unlock').addEventListener('submit', async event => {
-          event.preventDefault();
-          if (!ready || unlocked || unlocking || busy) return;
+        /** 密碼與通行密鑰都必須通過原始名單的 AES-GCM 驗證才能顯示資料。 */
+        async function unlockDirectory(quick) {
+          if (!ready || unlocked || unlocking || busy || (quick && (!supportsQuick || !binding))) return;
           const attempt = ++generation;
-          const secret = new TextEncoder().encode(element('passphrase').value);
+          const forEnrollment = !quick && supportsQuick && !binding && element('setup-quick').checked;
+          element('setup-quick').checked = false;
+          const secret = quick ? null : new TextEncoder().encode(element('passphrase').value);
+          if (quick) promptController = new AbortController();
           element('passphrase').value = '';
           noticeKey = element('notice').textContent = '';
           unlocking = true;
           syncButtons();
-          let bytes;
+          let reading = false;
           try {
-            bytes = await readEncrypted();
+            let key;
+            if (quick) {
+              const item = binding;
+              const wrapper = await wrappingKey(item, promptController.signal);
+              if (attempt !== generation || loadBinding()?.id !== item.id) throw new Error('REVOKED');
+              key = await crypto.subtle.unwrapKey('raw', decode(item.wrapped), wrapper, wrapParams(item), 'AES-GCM', false, ['decrypt']);
+              if (attempt !== generation) return;
+            }
+            reading = true;
+            const bytes = await readEncrypted();
+            reading = false;
             if (attempt !== generation) return;
-            const contacts = await decryptContacts(bytes, secret);
-            if (attempt !== generation || document.hidden) return;
+            if (!quick) key = await passwordKey(bytes, secret, forEnrollment);
+            const contacts = await decryptContacts(bytes, key);
+            if (attempt !== generation) return;
+            if (document.hidden) { lock(); return; }
+            if (forEnrollment && !binding) {
+              enrollmentKey = key;
+              enrollmentDeadline = Date.now() + 120000;
+              enrollmentTimer = setTimeout(checkEnrollmentExpiry, 120000);
+            }
             records = contacts;
             indexed = records.map(record => ({ record, department:departmentKey(record), text:normalize(Object.values(record).join(' ')) }));
             showDirectory(true);
             renderLanguage();
             recordActivity();
-            element('search').focus();
-          } catch {
+            element(enrollmentKey ? 'enroll' : 'search').focus();
+          } catch (error) {
             if (attempt !== generation) return;
-            if (!bytes) { ready = false; setStatus('Directory_Unavailable'); }
-            lock(bytes ? 'Directory_Wrong' : '');
+            if (reading) {
+              ready = false;
+              setStatus(error.message === 'WRONG_VERSION' ? 'Directory_Changed' : 'Directory_Unavailable');
+            }
+            lock(reading ? '' : quick ? 'Directory_QuickFallback' : 'Directory_Wrong');
           } finally {
-            secret.fill(0);
-            if (attempt === generation) { unlocking = false; syncButtons(); }
+            secret?.fill(0);
+            if (attempt === generation) { promptController = null; unlocking = false; syncButtons(); }
           }
+        }
+
+        element('quick').addEventListener('click', () => {
+          if (promptController && unlocking) { lock('Directory_QuickFallback'); return; }
+          void unlockDirectory(true);
+        });
+        element('unlock').addEventListener('submit', event => {
+          event.preventDefault();
+          void unlockDirectory(false);
         });
 
         /** 與同源 Worker 通訊設定逾時，失敗不清空畫面或舊名單。 */
@@ -474,20 +705,22 @@
 
         /** 不接受與目前畫面不同的離線版本，避免儲存完成提示指向另一份名單。 */
         async function checkOffline(type) {
-          if (busy || unlocking) return;
+          if (busy || unlocking || promptController) return;
           const updating = type === 'DOWNLOAD_UPDATE';
           busy = true;
           setStatus(updating ? 'Directory_Downloading' : 'Directory_Checking');
           syncButtons();
           try {
             const result = await requestWorker(type);
-            if (result.release !== snapshot.release) {
+            if (result.release !== snapshot.release || (result.dataHash && result.dataHash !== dataHash)) {
               ready = false;
               lock();
               setStatus('Directory_Changed');
               if (updating) location.reload();
               return;
             }
+            // 僅在 Worker 確認畫面為目前版本後，才清除上一份密文的綁定。
+            binding = loadBinding(true);
             ready = true;
             setStatus(updating ? 'Directory_Latest' : 'Directory_Ready');
           } catch {
@@ -504,6 +737,13 @@
           if (location.protocol === 'file:') { setStatus('Directory_LocalFile'); return; }
           if (!window.isSecureContext || !crypto.subtle || !('serviceWorker' in navigator)) { setStatus('Directory_Blocked'); return; }
           try {
+            navigator.serviceWorker.addEventListener('message', event => {
+              if (event.source !== navigator.serviceWorker.controller || event.data?.type !== 'DIRECTORY_CHANGED' ||
+                  event.data.release === snapshot.release) return;
+              ready = false;
+              lock();
+              setStatus('Directory_Changed');
+            });
             // 關站後已有的 Worker 仍可用，不讓重新註冊的網路失敗中斷離線解鎖。
             const scope = new URL('./', location.href).href;
             const existing = await navigator.serviceWorker.getRegistration(scope);
@@ -557,6 +797,7 @@
           finally { installPrompt = null; element('install').hidden = true; }
         });
         renderLanguage();
+        void detectQuickUnlock();
         void setupOffline();
       } catch {
         document.getElementById('app').hidden = true;
