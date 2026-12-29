@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="directory-release" content="{{RELEASE}}">
+  <meta http-equiv="Content-Security-Policy" content="{{CSP}}">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="color-scheme" content="light">
+  <title>{{TITLE}}</title>
+  <link rel="icon" type="image/png" href="data:image/png;base64,{{ICON}}">
+  <style>
+    :root { --ink:#202124; --muted:#63676e; --line:#e5e7eb; --surface:#f3f4f6; --accent:#1559b8; --focus:#1559b8; font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft JhengHei",sans-serif; color:var(--ink); background:#fff; font-synthesis:none; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-width:280px; }
+    button,input,select { font:inherit; }
+    button,select,summary,a { -webkit-tap-highlight-color:transparent; }
+    button,select,summary { cursor:pointer; }
+    button { color:inherit; }
+    [hidden] { display:none !important; }
+    :focus-visible { outline:3px solid var(--focus); outline-offset:3px; }
+    ::selection { background:#dbeafe; color:#143661; }
+    input { caret-color:var(--accent); }
+    input::placeholder { color:#676b72; opacity:1; }
+    a { color:var(--accent); text-underline-offset:3px; overflow-wrap:anywhere; }
+    .skip { position:absolute; left:16px; top:-80px; background:#fff; padding:12px; z-index:2; }
+    .skip:focus { top:12px; }
+    button,select,summary,a { touch-action:manipulation; }
+    svg { width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
+    .shell { width:min(100%,800px); margin:0 auto; padding:0 28px; }
+    .masthead { display:flex; align-items:center; justify-content:space-between; gap:16px; padding-top:max(28px,env(safe-area-inset-top)); padding-bottom:24px; }
+    .mark { display:flex; align-items:center; gap:10px; font-weight:600; font-size:14px; }
+    .mark svg { color:var(--accent); width:24px; height:24px; }
+    .language { min-height:44px; border:1px solid #b6bac1; border-radius:8px; background:#fff; padding:0 9px; font-size:14px; max-width:145px; }
+    h1 { margin:10px 0 10px; font-size:32px; font-weight:650; letter-spacing:-.025em; line-height:1.25; }
+    .subtitle { margin:0 0 24px; font-size:15px; color:var(--muted); line-height:1.65; }
+    .demo { margin:0 0 20px; padding:10px 12px; background:#fff9e8; color:#705215; border-radius:8px; font-size:13px; line-height:1.6; }
+    .search { display:flex; align-items:center; gap:12px; padding:4px 8px 4px 14px; background:var(--surface); border-radius:12px; }
+    .search>svg { color:var(--muted); }
+    .search input { min-width:0; flex:1; height:44px; border:0; outline:0; background:transparent; font-size:16px; color:var(--ink); }
+    .search:focus-within { outline:2px solid var(--focus); outline-offset:2px; }
+    input[type=search]::-webkit-search-cancel-button { -webkit-appearance:none; }
+    .icon-button { border:0; background:transparent; border-radius:50%; width:44px; height:44px; display:grid; place-items:center; flex:none; }
+    .icon-button:hover { background:#e7e9ec; }
+    .filters { display:flex; justify-content:space-between; align-items:center; gap:14px; margin:14px 0 6px; }
+    .department { display:flex; align-items:center; gap:8px; min-width:0; }
+    .department label { font-size:13px; color:var(--muted); white-space:nowrap; }
+    .department select { min-height:44px; min-width:0; max-width:260px; background:#fff; border:1px solid #b6bac1; border-radius:8px; padding:0 30px 0 10px; font-size:14px; color:var(--ink); }
+    .count { font-size:13px; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .contact-list { list-style:none; margin:0; padding:0; }
+    .contact-list li { border-bottom:1px solid var(--line); content-visibility:auto; contain-intrinsic-size:auto 100px; }
+    .contact { display:flex; gap:15px; align-items:center; text-align:left; width:100%; padding:20px 4px; border:0; background:#fff; border-radius:4px; }
+    .contact:hover { background:#f8f9fa; }
+    .avatar { height:46px; width:46px; flex:none; border-radius:50%; background:#edf0f4; color:#49566b; display:grid; place-items:center; font-weight:600; font-size:18px; }
+    .identity { min-width:0; flex:1; display:block; }
+    .name { display:block; font-size:17px; font-weight:600; overflow-wrap:anywhere; line-height:1.5; }
+    .alternate { display:block; color:var(--muted); font-size:13px; line-height:1.6; overflow-wrap:anywhere; }
+    .context { display:block; color:var(--muted); font-size:13px; line-height:1.6; overflow-wrap:anywhere; }
+    .contact>svg { width:16px; height:16px; color:#767c85; }
+    .empty { text-align:center; padding:55px 12px; }
+    .empty h2 { font-size:19px; margin:0 0 10px; }
+    .empty p { color:var(--muted); font-size:14px; line-height:1.7; margin:0 0 20px; }
+    .text-button { min-height:44px; padding:8px 12px; border:0; background:transparent; color:var(--accent); border-radius:8px; font-size:14px; }
+    .text-button:hover { background:#eef4fd; }
+    .text-button:disabled { color:#70757d; cursor:wait; background:#f3f4f6; }
+    .more { display:block; margin:16px auto; }
+    .footer { border-top:1px solid var(--line); margin-top:28px; padding:22px 0 max(28px,env(safe-area-inset-bottom)); color:var(--muted); font-size:12px; line-height:1.8; }
+    .footer p { margin:3px 0; }
+    .footer-actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:8px -12px 4px; }
+    .offline-status { font-size:12px; margin:8px 0; }
+    details { margin-top:8px; }
+    summary { min-height:44px; display:list-item; padding:10px 0; font-size:14px; color:var(--ink); }
+    .help p { margin:0 0 10px; max-width:68ch; font-size:13px; }
+    dialog { width:min(500px,calc(100% - 32px)); max-height:calc(100dvh - 48px); padding:0; border:0; border-radius:20px; background:#fff; color:var(--ink); box-shadow:0 18px 70px #0003; overscroll-behavior:contain; }
+    dialog::backdrop { background:#10182866; }
+    .detail-header { display:flex; align-items:center; justify-content:space-between; padding:12px 16px 0 24px; }
+    .detail-header span { color:var(--muted); font-size:13px; }
+    .detail-body { padding:8px 28px 28px; }
+    .detail-body .avatar { width:68px; height:68px; font-size:26px; margin:4px 0 18px; }
+    .detail-body h2 { margin:0 0 6px; font-size:25px; line-height:1.45; overflow-wrap:anywhere; }
+    .detail-subtitle { font-size:14px; color:var(--muted); line-height:1.6; margin:0 0 22px; overflow-wrap:anywhere; }
+    .detail-fields { margin:0; }
+    .field { padding:12px 0; border-top:1px solid var(--line); }
+    .field dt { font-size:12px; color:var(--muted); margin-bottom:5px; }
+    .field dd { margin:0; font-size:15px; line-height:1.6; overflow-wrap:anywhere; }
+    .field a { display:inline-flex; align-items:center; gap:8px; min-height:44px; }
+    .fatal { padding:24px; color:#923323; }
+    @media(max-width:600px) {
+      .shell { padding:0 20px; }
+      .masthead { padding-top:max(16px,env(safe-area-inset-top)); padding-bottom:18px; }
+      h1 { font-size:30px; margin-top:4px; }
+      .subtitle { margin-bottom:20px; }
+      .filters { flex-wrap:wrap; gap:4px; }
+      .department { flex:1; }
+      .department select { width:100%; max-width:230px; }
+      .count { margin-left:auto; padding:8px 0; }
+      .contact { gap:12px; padding:17px 0; }
+      .avatar { width:42px; height:42px; }
+      dialog { width:100%; max-width:none; max-height:90dvh; margin:auto 0 0; border-radius:20px 20px 0 0; }
+      .detail-body { padding-bottom:max(28px,env(safe-area-inset-bottom)); }
+    }
+    @media(prefers-reduced-motion:no-preference) { button { transition:background-color 120ms ease-out; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#search" data-i18n="Directory_Skip"></a>
+  <noscript><p class="fatal">{{NOSCRIPT}}</p></noscript>
+  <p id="fatal" class="fatal" hidden>{{LOAD_FAILED}}</p>
+  <div class="shell" id="app">
+    <header class="masthead">
+      <div class="mark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM2 7h4M2 12h4M2 17h4"/><circle cx="12" cy="9" r="2.5"/><path d="M8.5 17v-1a3.5 3.5 0 0 1 7 0v1"/></svg>
+        <span data-i18n="Directory_Title"></span>
+      </div>
+      <label class="sr-only" for="language" data-i18n="Directory_Language"></label>
+      <select class="language" id="language"><option value="zh-TW" lang="zh-TW">繁體中文</option><option value="en-US" lang="en-US">English</option></select>
+    </header>
+    <main>
+      <h1 data-i18n="Directory_Title"></h1>
+      <p class="subtitle" data-i18n="Directory_Subtitle"></p>
+      <p class="demo" id="demo" data-i18n="Directory_Demo" hidden></p>
+      <label class="sr-only" for="search" data-i18n="Directory_Search"></label>
+      <div class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+        <input id="search" name="directory-search" type="search" autocomplete="off" spellcheck="false">
+        <button id="clear" class="icon-button" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+      </div>
+      <div class="filters">
+        <div class="department"><label for="department" data-i18n="Directory_Department"></label><select id="department"></select></div>
+        <p id="count" class="count" role="status" aria-live="polite" aria-atomic="true"></p>
+      </div>
+      <ul class="contact-list" id="contacts"></ul>
+      <button id="more" class="text-button more" type="button" hidden></button>
+      <div class="empty" id="empty" hidden>
+        <h2 id="empty-title"></h2><p id="empty-body"></p><button id="reset" class="text-button" type="button" data-i18n="Directory_EmptyReset"></button>
+      </div>
+    </main>
+    <footer class="footer">
+      <p data-i18n="Directory_Snapshot"></p><p id="built-at"></p><p id="version"></p>
+      <div class="footer-actions"><button id="update" class="text-button" type="button" data-i18n="Directory_Download" hidden disabled></button><button id="install" class="text-button" type="button" data-i18n="Directory_Install" hidden></button></div>
+      <p id="offline-status" class="offline-status" role="status" aria-live="polite"></p>
+      <details class="help"><summary data-i18n="Directory_Help"></summary><p data-i18n="Directory_HelpAndroid"></p><p data-i18n="Directory_HelpIOS"></p><p data-i18n="Directory_HelpUpdate"></p><p data-i18n="Directory_HelpNetwork"></p></details>
+    </footer>
+  </div>
+  <dialog id="detail" aria-labelledby="detail-name">
+    <div class="detail-header"><span data-i18n="Directory_Detail"></span><button id="close" class="icon-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div>
+    <div class="detail-body"><div id="detail-avatar" class="avatar" aria-hidden="true"></div><h2 id="detail-name"></h2><p id="detail-subtitle" class="detail-subtitle"></p><dl id="detail-fields" class="detail-fields"></dl></div>
+  </dialog>
+  <script id="snapshot" type="application/json">{{SNAPSHOT}}</script>
+  <script id="messages" type="application/json">{{MESSAGES}}</script>
+  <script>
+    'use strict';
+    (() => {
+      try {
+        const snapshot = JSON.parse(document.getElementById('snapshot').textContent);
+        const messages = JSON.parse(document.getElementById('messages').textContent);
+        const element = id => document.getElementById(id);
+        const records = snapshot.contacts;
+        let language = 'zh-TW';
+        try { language = localStorage.getItem('directory-language') || language; } catch { /* 儲存空間受限時仍可查詢，語系僅不保留。 */ }
+        if (!Object.hasOwn(messages, language)) language = 'zh-TW';
+        let pageSize = 50;
+        let selected = null;
+        let activeWorker = null;
+        let installPrompt = null;
+        let statusKey = 'Directory_Preparing';
+        let busy = false;
+        let searchTimer;
+        const normalize = value => value.normalize('NFKC').toLocaleLowerCase('en-US');
+        const indexed = records.map(record => ({ record, text: normalize(Object.values(record).join(' ')) }));
+
+        /** 以整句資源與佔位符產生文字，避免翻譯片段拼接破壞語序。 */
+        function text(key, values = {}) {
+          return (messages[language][key] || messages['zh-TW'][key] || key).replace(/\{(\w+)\}/g, (match, name) => values[name] ?? match);
+        }
+
+        /** 從資料建立文字節點，絕不把員工欄位當成 HTML 解讀。 */
+        function node(tag, className, value) {
+          const result = document.createElement(tag);
+          if (className) result.className = className;
+          if (value !== undefined) result.textContent = value;
+          return result;
+        }
+
+        /** 姓名依語系優先顯示，缺少翻譯時保留來源資料。 */
+        function displayName(record) { return (language === 'en-US' ? record.EName || record.CName : record.CName || record.EName) || record.UserNo; }
+        function otherName(record) { return language === 'en-US' ? record.CName : record.EName; }
+        function departmentKey(record) { return JSON.stringify([record.DeptNo, record.DeptCName]); }
+        function initial(record) { return Array.from(record.EName || record.CName || record.UserNo).filter(char => char.trim()).at(-1).toLocaleUpperCase(language); }
+
+        /** 保留目前篩選並重建選項；不同部門代碼不因名稱相同而合併。 */
+        function renderDepartments() {
+          const select = element('department');
+          const previous = select.value;
+          select.replaceChildren(new Option(text('Directory_AllDepartments'), ''));
+          const departments = new Map(records.map(record => [departmentKey(record), record]));
+          const collator = new Intl.Collator(language);
+          for (const [key, record] of [...departments].sort((a, b) => collator.compare(a[1].DeptCName || a[1].DeptNo, b[1].DeptCName || b[1].DeptNo))) {
+            const label = record.DeptCName || record.DeptNo || text('Directory_NotProvided');
+            select.add(new Option(record.DeptNo && record.DeptCName ? `${label} · ${record.DeptNo}` : label, key));
+          }
+          select.value = previous;
+        }
+
+        /** 搜尋全欄位，畫面分批呈現最多 50 筆，避免大型名單一次建立過多 DOM。 */
+        function renderContacts() {
+          const query = normalize(element('search').value.trim());
+          const department = element('department').value;
+          const filtered = indexed.filter(entry => (!department || departmentKey(entry.record) === department) && entry.text.includes(query));
+          const collator = new Intl.Collator(language);
+          filtered.sort((a, b) => collator.compare(displayName(a.record), displayName(b.record)));
+          const fragment = document.createDocumentFragment();
+          for (const { record } of filtered.slice(0, pageSize)) {
+            const row = node('li');
+            const button = node('button', 'contact');
+            button.type = 'button';
+            const avatar = node('span', 'avatar', initial(record));
+            avatar.setAttribute('aria-hidden', 'true');
+            const identity = node('span', 'identity');
+            identity.append(node('span', 'name', displayName(record)));
+            if (otherName(record) && otherName(record) !== displayName(record)) identity.append(node('span', 'alternate', otherName(record)));
+            identity.append(node('span', 'context', [record.DeptCName || record.DeptNo, record.Office].filter(Boolean).join(' · ') || text('Directory_NotProvided')));
+            const arrow = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            arrow.setAttribute('viewBox', '0 0 24 24'); arrow.setAttribute('aria-hidden', 'true');
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path'); path.setAttribute('d', 'm9 5 7 7-7 7'); arrow.append(path);
+            button.append(avatar, identity, arrow);
+            button.addEventListener('click', () => openContact(record));
+            row.append(button); fragment.append(row);
+          }
+          element('contacts').replaceChildren(fragment);
+          element('count').textContent = text('Directory_Count', { shown: filtered.length, total: records.length });
+          element('clear').hidden = !element('search').value;
+          element('more').hidden = filtered.length <= pageSize;
+          element('more').textContent = text('Directory_More');
+          element('empty').hidden = filtered.length !== 0;
+          element('empty-title').textContent = text(records.length ? 'Directory_EmptyTitle' : 'Directory_NoContacts');
+          element('empty-body').textContent = text(records.length ? 'Directory_EmptyBody' : 'Directory_NoContactsBody');
+          element('reset').hidden = records.length === 0;
+        }
+
+        /** 在可鍵盤操作的原生 dialog 顯示八個來源欄位；只有安全的電話與 Email 才建立連結。 */
+        function renderDetail() {
+          if (!selected) return;
+          element('detail-name').textContent = displayName(selected);
+          element('detail-avatar').textContent = initial(selected);
+          element('detail-subtitle').textContent = [selected.DeptCName || selected.DeptNo, selected.Office].filter(Boolean).join(' · ');
+          const fields = [['CName','Directory_CName'],['EName','Directory_EName'],['UserNo','Directory_UserNo'],['UserPhone','Directory_Phone'],['Email','Directory_Email'],['Office','Directory_Office'],['DeptNo','Directory_DeptNo'],['DeptCName','Directory_Department']];
+          const fragment = document.createDocumentFragment();
+          for (const [key, label] of fields) {
+            const field = node('div', 'field');
+            const value = selected[key];
+            const description = node('dd');
+            let href;
+            if (key === 'Email' && value) href = `mailto:${encodeURIComponent(value)}`;
+            if (key === 'UserPhone') {
+              // 僅對保守判定為單一號碼的內容提供撥號；空白、多組完整號碼與分機原文仍可閱讀。
+              const phone = value.replace(/[().-]/g, '');
+              const completeNumbers = (value.match(/[0-9]+/g) || []).filter(group => group.length >= 7);
+              if (/^\+?[0-9().-]+$/.test(value) && /^\+?[0-9]{7,15}$/.test(phone) && completeNumbers.length <= 1) href = `tel:${phone}`;
+            }
+            if (href) {
+              const link = node('a', '', value); link.href = href;
+              link.setAttribute('aria-label', `${text(key === 'Email' ? 'Directory_SendMail' : 'Directory_Call')}: ${value}`);
+              description.append(link);
+            } else description.textContent = value || text('Directory_NotProvided');
+            field.append(node('dt', '', text(label)), description); fragment.append(field);
+          }
+          element('detail-fields').replaceChildren(fragment);
+        }
+
+        function openContact(record) { selected = record; renderDetail(); element('detail').showModal(); }
+
+        /** 介面翻譯集中於資源，時間以使用者語系及手機時區顯示。 */
+        function renderLanguage() {
+          document.documentElement.lang = language;
+          document.title = text('Directory_Title');
+          element('language').value = language;
+          for (const target of document.querySelectorAll('[data-i18n]')) target.textContent = text(target.dataset.i18n);
+          element('search').placeholder = text('Directory_SearchPlaceholder');
+          element('clear').setAttribute('aria-label', text('Directory_Clear'));
+          element('close').setAttribute('aria-label', text('Directory_Close'));
+          element('built-at').textContent = text('Directory_BuiltAt', { date: new Intl.DateTimeFormat(language, { dateStyle:'medium', timeStyle:'short' }).format(new Date(snapshot.builtAt)) });
+          element('version').textContent = text('Directory_Version', { version:snapshot.version, release:snapshot.release.slice(0, 8) });
+          element('offline-status').textContent = text(statusKey);
+          element('update').textContent = text(busy ? 'Directory_Downloading' : 'Directory_Download');
+          renderDepartments(); renderContacts(); renderDetail();
+        }
+
+        /** 與同源 Worker 通訊設定逾時，失敗不清空畫面或舊名單。 */
+        function requestWorker(type) {
+          return new Promise((resolve, reject) => {
+            const channel = new MessageChannel();
+            const finish = (error, value) => { clearTimeout(timeout); channel.port1.close(); error ? reject(error) : resolve(value); };
+            const timeout = setTimeout(() => finish(new Error('TIMEOUT')), 35000);
+            channel.port1.onmessage = event => event.data?.ok ? finish(null, event.data) : finish(new Error('DOWNLOAD_FAILED'));
+            try { (navigator.serviceWorker.controller || activeWorker).postMessage({ type }, [channel.port2]); } catch (error) { finish(error); }
+          });
+        }
+
+        function setStatus(key) { statusKey = key; element('offline-status').textContent = text(key); }
+
+        /** 第一次開啟才準備離線快照；已有快照時 Worker 不會重新下載名單。 */
+        async function setupOffline() {
+          if (location.protocol === 'file:') { setStatus('Directory_LocalFile'); return; }
+          if (!window.isSecureContext || !('serviceWorker' in navigator)) { setStatus('Directory_Unavailable'); return; }
+          try {
+            const registration = await navigator.serviceWorker.register('./sw.js', { scope:'./' });
+            let timer;
+            const ready = await Promise.race([
+              navigator.serviceWorker.ready,
+              new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('WORKER_TIMEOUT')), 12000); })
+            ]).finally(() => clearTimeout(timer));
+            activeWorker = ready.active || registration.active;
+            await requestWorker('PREPARE_OFFLINE');
+            const manifest = node('link'); manifest.rel = 'manifest'; manifest.href = './manifest.webmanifest'; document.head.append(manifest);
+            const icon = node('link'); icon.rel = 'apple-touch-icon'; icon.href = './icon-192.png'; document.head.append(icon);
+            element('update').hidden = false; element('update').disabled = false;
+            setStatus('Directory_Ready');
+          } catch {
+            setStatus('Directory_Unavailable');
+          }
+        }
+
+        element('demo').hidden = !snapshot.demo;
+        element('language').addEventListener('change', event => {
+          language = event.target.value;
+          try { localStorage.setItem('directory-language', language); } catch { /* 無法保存偏好不影響查詢。 */ }
+          renderLanguage();
+        });
+        element('search').addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { pageSize = 50; renderContacts(); }, 80); });
+        element('department').addEventListener('change', () => { pageSize = 50; renderContacts(); });
+        element('clear').addEventListener('click', () => { element('search').value = ''; pageSize = 50; renderContacts(); element('search').focus(); });
+        element('reset').addEventListener('click', () => { element('search').value = ''; element('department').value = ''; pageSize = 50; renderContacts(); element('search').focus(); });
+        element('more').addEventListener('click', () => { pageSize += 50; renderContacts(); });
+        element('close').addEventListener('click', () => element('detail').close());
+        element('detail').addEventListener('click', event => { if (event.target === element('detail')) { const rect = element('detail').getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) element('detail').close(); } });
+        element('update').addEventListener('click', async () => {
+          if (busy) return;
+          busy = true; element('update').disabled = true; element('update').textContent = text('Directory_Downloading');
+          try {
+            const result = await requestWorker('DOWNLOAD_UPDATE');
+            if (result.release !== snapshot.release) { location.reload(); return; }
+            setStatus('Directory_Latest');
+          } catch { setStatus('Directory_UpdateFailed'); }
+          finally { busy = false; element('update').disabled = false; element('update').textContent = text('Directory_Download'); }
+        });
+        window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); installPrompt = event; element('install').hidden = false; });
+        window.addEventListener('appinstalled', () => { installPrompt = null; element('install').hidden = true; });
+        element('install').addEventListener('click', async () => {
+          if (!installPrompt) return;
+          try { await installPrompt.prompt(); await installPrompt.userChoice; } catch { setStatus('Directory_InstallFailed'); }
+          finally { installPrompt = null; element('install').hidden = true; }
+        });
+        renderLanguage();
+        void setupOffline();
+      } catch {
+        document.getElementById('app').hidden = true;
+        document.getElementById('fatal').hidden = false;
+      }
+    })();
+  </script>
+</body>
+</html>
