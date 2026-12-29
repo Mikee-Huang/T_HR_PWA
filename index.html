@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="directory-release" content="5092d71fb538bddc108a406e">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-jz5pRIaZD3U+UgJxzRo0Ez/eE+sfWe/CDQmFs3MdnSM=' 'sha256-rzZcX3lxKrIFqHV6O5umkY7mecwI9Mf+ltUE94N1Jjc=' 'sha256-YK6y98nIFKrY+4aDwyeL3lUmYOhvko8VqOhikUwwcTc='; style-src 'sha256-2qY0WGyDrLuzm1v5CS9HpGk0MVwSzMsjZLoJtDZKrmU='; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="color-scheme" content="light">
+  <title>員工通訊錄</title>
+  <link rel="icon" type="image/png" href="data:image/png;base64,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">
+  <style>
+    :root { --ink:#202124; --muted:#63676e; --line:#e5e7eb; --surface:#f3f4f6; --accent:#1559b8; --focus:#1559b8; font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft JhengHei",sans-serif; color:var(--ink); background:#fff; font-synthesis:none; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-width:280px; }
+    button,input,select { font:inherit; }
+    button,select,summary,a { -webkit-tap-highlight-color:transparent; }
+    button,select,summary { cursor:pointer; }
+    button { color:inherit; }
+    [hidden] { display:none !important; }
+    :focus-visible { outline:3px solid var(--focus); outline-offset:3px; }
+    ::selection { background:#dbeafe; color:#143661; }
+    input { caret-color:var(--accent); }
+    input::placeholder { color:#676b72; opacity:1; }
+    a { color:var(--accent); text-underline-offset:3px; overflow-wrap:anywhere; }
+    .skip { position:absolute; left:16px; top:-80px; background:#fff; padding:12px; z-index:2; }
+    .skip:focus { top:12px; }
+    button,select,summary,a { touch-action:manipulation; }
+    svg { width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
+    .shell { width:min(100%,800px); margin:0 auto; padding:0 28px; }
+    .masthead { display:flex; align-items:center; justify-content:space-between; gap:16px; padding-top:max(28px,env(safe-area-inset-top)); padding-bottom:24px; }
+    .mark { display:flex; align-items:center; gap:10px; font-weight:600; font-size:14px; }
+    .mark svg { color:var(--accent); width:24px; height:24px; }
+    .language { min-height:44px; border:1px solid #b6bac1; border-radius:8px; background:#fff; padding:0 9px; font-size:14px; max-width:145px; }
+    h1 { margin:10px 0 10px; font-size:32px; font-weight:650; letter-spacing:-.025em; line-height:1.25; }
+    .subtitle { margin:0 0 24px; font-size:15px; color:var(--muted); line-height:1.65; }
+    .demo { margin:0 0 20px; padding:10px 12px; background:#fff9e8; color:#705215; border-radius:8px; font-size:13px; line-height:1.6; }
+    .search { display:flex; align-items:center; gap:12px; padding:4px 8px 4px 14px; background:var(--surface); border-radius:12px; }
+    .search>svg { color:var(--muted); }
+    .search input { min-width:0; flex:1; height:44px; border:0; outline:0; background:transparent; font-size:16px; color:var(--ink); }
+    .search:focus-within { outline:2px solid var(--focus); outline-offset:2px; }
+    input[type=search]::-webkit-search-cancel-button { -webkit-appearance:none; }
+    .icon-button { border:0; background:transparent; border-radius:50%; width:44px; height:44px; display:grid; place-items:center; flex:none; }
+    .icon-button:hover { background:#e7e9ec; }
+    .filters { display:flex; justify-content:space-between; align-items:center; gap:14px; margin:14px 0 6px; }
+    .department { display:flex; align-items:center; gap:8px; min-width:0; }
+    .department label { font-size:13px; color:var(--muted); white-space:nowrap; }
+    .department select { min-height:44px; min-width:0; max-width:260px; background:#fff; border:1px solid #b6bac1; border-radius:8px; padding:0 30px 0 10px; font-size:14px; color:var(--ink); }
+    .count { font-size:13px; color:var(--muted); white-space:nowrap; font-variant-numeric:tabular-nums; }
+    .contact-list { list-style:none; margin:0; padding:0; }
+    .contact-list li { border-bottom:1px solid var(--line); content-visibility:auto; contain-intrinsic-size:auto 100px; }
+    .contact { display:flex; gap:15px; align-items:center; text-align:left; width:100%; padding:20px 4px; border:0; background:#fff; border-radius:4px; }
+    .contact:hover { background:#f8f9fa; }
+    .avatar { height:46px; width:46px; flex:none; border-radius:50%; background:#edf0f4; color:#49566b; display:grid; place-items:center; font-weight:600; font-size:18px; }
+    .identity { min-width:0; flex:1; display:block; }
+    .name { display:block; font-size:17px; font-weight:600; overflow-wrap:anywhere; line-height:1.5; }
+    .alternate { display:block; color:var(--muted); font-size:13px; line-height:1.6; overflow-wrap:anywhere; }
+    .context { display:block; color:var(--muted); font-size:13px; line-height:1.6; overflow-wrap:anywhere; }
+    .contact>svg { width:16px; height:16px; color:#767c85; }
+    .empty { text-align:center; padding:55px 12px; }
+    .empty h2 { font-size:19px; margin:0 0 10px; }
+    .empty p { color:var(--muted); font-size:14px; line-height:1.7; margin:0 0 20px; }
+    .text-button { min-height:44px; padding:8px 12px; border:0; background:transparent; color:var(--accent); border-radius:8px; font-size:14px; }
+    .text-button:hover { background:#eef4fd; }
+    .text-button:disabled { color:#70757d; cursor:wait; background:#f3f4f6; }
+    .more { display:block; margin:16px auto; }
+    .footer { border-top:1px solid var(--line); margin-top:28px; padding:22px 0 max(28px,env(safe-area-inset-bottom)); color:var(--muted); font-size:12px; line-height:1.8; }
+    .footer p { margin:3px 0; }
+    .footer-actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:8px -12px 4px; }
+    .offline-status { font-size:12px; margin:8px 0; }
+    details { margin-top:8px; }
+    summary { min-height:44px; display:list-item; padding:10px 0; font-size:14px; color:var(--ink); }
+    .help p { margin:0 0 10px; max-width:68ch; font-size:13px; }
+    dialog { width:min(500px,calc(100% - 32px)); max-height:calc(100dvh - 48px); padding:0; border:0; border-radius:20px; background:#fff; color:var(--ink); box-shadow:0 18px 70px #0003; overscroll-behavior:contain; }
+    dialog::backdrop { background:#10182866; }
+    .detail-header { display:flex; align-items:center; justify-content:space-between; padding:12px 16px 0 24px; }
+    .detail-header span { color:var(--muted); font-size:13px; }
+    .detail-body { padding:8px 28px 28px; }
+    .detail-body .avatar { width:68px; height:68px; font-size:26px; margin:4px 0 18px; }
+    .detail-body h2 { margin:0 0 6px; font-size:25px; line-height:1.45; overflow-wrap:anywhere; }
+    .detail-subtitle { font-size:14px; color:var(--muted); line-height:1.6; margin:0 0 22px; overflow-wrap:anywhere; }
+    .detail-fields { margin:0; }
+    .field { padding:12px 0; border-top:1px solid var(--line); }
+    .field dt { font-size:12px; color:var(--muted); margin-bottom:5px; }
+    .field dd { margin:0; font-size:15px; line-height:1.6; overflow-wrap:anywhere; }
+    .field a { display:inline-flex; align-items:center; gap:8px; min-height:44px; }
+    .fatal { padding:24px; color:#923323; }
+    .unlock { max-width:400px; margin:36px auto 44px; }
+    .unlock label { display:block; font-weight:600; margin-bottom:8px; }
+    .unlock input,.unlock button { width:100%; min-height:48px; border:1px solid #b6bac1; border-radius:10px; padding:10px 14px; }
+    .unlock button { margin-top:16px; background:var(--accent); color:#fff; border:none; font-weight:600; }
+    .unlock button:disabled { background:#58697e; cursor:wait; }
+    #notice { color:#923323; line-height:1.6; font-size:14px; }
+    .directory-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .directory-heading h1 { font-size:clamp(22px,5vw,32px); }
+    #lock { flex:none; }
+    .concealed #directory,.concealed dialog { visibility:hidden; }
+    @media(max-width:600px) {
+      .shell { padding:0 20px; }
+      .masthead { padding-top:max(16px,env(safe-area-inset-top)); padding-bottom:18px; }
+      h1 { font-size:30px; margin-top:4px; }
+      .subtitle { margin-bottom:20px; }
+      .filters { flex-wrap:wrap; gap:4px; }
+      .department { flex:1; }
+      .department select { width:100%; max-width:230px; }
+      .count { margin-left:auto; padding:8px 0; }
+      .contact { gap:12px; padding:17px 0; }
+      .avatar { width:42px; height:42px; }
+      dialog { width:100%; max-width:none; max-height:90dvh; margin:auto 0 0; border-radius:20px 20px 0 0; }
+      .detail-body { padding-bottom:max(28px,env(safe-area-inset-bottom)); }
+    }
+    @media(prefers-reduced-motion:no-preference) { button { transition:background-color 120ms ease-out; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#search" data-i18n="Directory_Skip" hidden></a>
+  <noscript><p class="fatal">此通訊錄需要啟用 JavaScript 才能查詢。</p></noscript>
+  <p id="fatal" class="fatal" hidden>通訊錄無法載入，請重新取得完整檔案。</p>
+  <div class="shell" id="app">
+    <header class="masthead">
+      <div class="mark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM2 7h4M2 12h4M2 17h4"/><circle cx="12" cy="9" r="2.5"/><path d="M8.5 17v-1a3.5 3.5 0 0 1 7 0v1"/></svg>
+        <span data-i18n="Directory_Title"></span>
+      </div>
+      <label class="sr-only" for="language" data-i18n="Directory_Language"></label>
+      <select class="language" id="language"><option value="zh-TW" lang="zh-TW">繁體中文</option><option value="en-US" lang="en-US">English</option></select>
+    </header>
+    <main>
+      <div class="directory-heading">
+        <h1 data-i18n="Directory_Title"></h1>
+        <button id="lock" type="button" class="text-button" data-i18n="Directory_Lock" hidden></button>
+      </div>
+      <p class="demo" id="demo" data-i18n="Directory_Demo" hidden></p>
+      <form class="unlock" id="unlock" autocomplete="off">
+        <label for="passphrase" data-i18n="Directory_Passphrase"></label>
+        <input type="password" id="passphrase" required maxlength="512" autocomplete="off" aria-describedby="notice">
+        <button type="submit" id="submit" disabled data-i18n="Directory_Unlock"></button>
+        <p id="notice" role="alert"></p>
+      </form>
+      <section id="directory" hidden>
+      <p class="subtitle" data-i18n="Directory_Subtitle"></p>
+      <label class="sr-only" for="search" data-i18n="Directory_Search"></label>
+      <div class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+        <input id="search" name="directory-search" type="search" autocomplete="off" spellcheck="false">
+        <button id="clear" class="icon-button" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button>
+      </div>
+      <div class="filters">
+        <div class="department"><label for="department" data-i18n="Directory_Department"></label><select id="department"></select></div>
+        <p id="count" class="count" role="status" aria-live="polite" aria-atomic="true"></p>
+      </div>
+      <ul class="contact-list" id="contacts"></ul>
+      <button id="more" class="text-button more" type="button" hidden></button>
+      <div class="empty" id="empty" hidden>
+        <h2 id="empty-title"></h2><p id="empty-body"></p><button id="reset" class="text-button" type="button" data-i18n="Directory_EmptyReset"></button>
+      </div>
+      </section>
+    </main>
+    <footer class="footer">
+      <p data-i18n="Directory_Snapshot"></p><p id="built-at"></p><p id="version"></p>
+      <div class="footer-actions">
+        <button id="verify" class="text-button" type="button" data-i18n="Directory_Verify" hidden></button>
+        <button id="update" class="text-button" type="button" data-i18n="Directory_Download" hidden disabled></button>
+        <button id="install" class="text-button" type="button" data-i18n="Directory_Install" hidden></button>
+      </div>
+      <p id="offline-status" class="offline-status" role="status" aria-live="polite"></p>
+      <p id="storage-status"></p>
+      <details class="help"><summary data-i18n="Directory_Help"></summary><p data-i18n="Directory_HelpAndroid"></p><p data-i18n="Directory_HelpIOS"></p><p data-i18n="Directory_HelpUpdate"></p><p data-i18n="Directory_HelpNetwork"></p></details>
+    </footer>
+  </div>
+  <dialog id="detail" aria-labelledby="detail-name">
+    <div class="detail-header"><span data-i18n="Directory_Detail"></span><button id="close" class="icon-button" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div>
+    <div class="detail-body"><div id="detail-avatar" class="avatar" aria-hidden="true"></div><h2 id="detail-name"></h2><p id="detail-subtitle" class="detail-subtitle"></p><dl id="detail-fields" class="detail-fields"></dl></div>
+  </dialog>
+  <script id="snapshot" type="application/json">{"version":"0.2.0","release":"5092d71fb538bddc108a406e","builtAt":"2026-12-29T08:45:51.242Z","demo":false,"hashes":{"employees.enc":"71271d9cae50e05d31470dc2a614e2d9e4a8e5a3ee42760672f916762c411342","manifest.webmanifest":"0c41522fb0d38dbf7acbcf461b718c4461ef2e7ee80eaf528357932b88dccb3f","icon-192.png":"bbb013f7d569e6b2ceffc04fce4413f1aede06a90a57cb5c4b5c753d2d0cbb20","icon-512.png":"328dd47785426af9306fa7f71699fe306d1e28c10f0e4e44fe00fb1561a84358"}}</script>
+  <script id="messages" type="application/json">{"zh-TW":{"Directory_Title":"員工通訊錄","Directory_Skip":"跳至通訊錄搜尋","Directory_Subtitle":"在手機裡，找到要聯絡的人。","Directory_Language":"介面語言","Directory_Search":"搜尋聯絡人","Directory_SearchPlaceholder":"姓名、部門、電話或 Email","Directory_Clear":"清除搜尋","Directory_Department":"部門","Directory_AllDepartments":"全部部門","Directory_Count":"{shown} / {total} 位聯絡人","Directory_More":"顯示更多聯絡人","Directory_EmptyTitle":"找不到符合的聯絡人","Directory_EmptyBody":"試試其他關鍵字，或改選全部部門。","Directory_EmptyReset":"重設搜尋與篩選","Directory_NoContacts":"這一版尚未加入聯絡人","Directory_NoContactsBody":"請向通訊錄維護人員取得新版。","Directory_Demo":"目前使用示範檔案。","Directory_Detail":"聯絡資訊","Directory_Close":"關閉聯絡資訊","Directory_UserNo":"員工編號","Directory_CName":"中文姓名","Directory_EName":"英文姓名","Directory_Phone":"手機","Directory_Email":"Email","Directory_Office":"辦公室","Directory_DeptNo":"部門代碼","Directory_NotProvided":"未提供","Directory_Call":"撥打電話","Directory_SendMail":"撰寫 Email","Directory_BackToTop":"回到頂端","Directory_BuiltAt":"資料產生於 {date}","Directory_Version":"版本 {version} · {release}","Directory_Snapshot":"名單已加密，閒置 5 分鐘後自動上鎖。","Directory_Help":"安裝與更新","Directory_HelpAndroid":"Android：在 Chrome 選擇安裝應用程式或加入主畫面。保持連線，從主畫面開啟並驗證離線資料。","Directory_HelpIOS":"iPhone：用 Safari 分享並加入主畫面。保持連線，從主畫面重新開啟並驗證離線資料。","Directory_HelpUpdate":"維護人員發布新版後，按「下載新版」下載完整名單。請確定使用公司核准的下載網址。","Directory_HelpNetwork":"PWA 首次安裝與更新需要連線；瀏覽器仍可能檢查程式版本。下載後的名單無法保證遠端撤回。","Directory_LocalFile":"請透過 HTTPS 網站安裝，單獨開啟 HTML 無法解鎖。","Directory_Install":"安裝到手機","Directory_Download":"下載新版","Directory_Downloading":"正在下載…","Directory_Preparing":"正在準備離線使用…","Directory_Ready":"已驗證本機版本與離線檔案。請從主畫面以飛航模式重開並解鎖確認。","Directory_Unavailable":"離線資料不完整。請連線後重試，若網站已關閉請聯絡維護人員。","Directory_UpdateFailed":"無法確認更新完成，請驗證離線資料並檢查來源。","Directory_Latest":"目前已是下載來源提供的最新版本。","Directory_InstallFailed":"未能啟動安裝，請使用瀏覽器選單加入主畫面。","Directory_LoadFailed":"通訊錄無法載入，請重新取得完整檔案。","Directory_NoScript":"此通訊錄需要啟用 JavaScript 才能查詢。","Directory_Passphrase":"共用密碼","Directory_Unlock":"解鎖通訊錄","Directory_Unlocking":"正在解密…","Directory_Lock":"立即上鎖","Directory_Expired":"閒置已達 5 分鐘，請重新解鎖。","Directory_Wrong":"密碼錯誤或資料無法解密，請確認後重試。","Directory_Verify":"驗證離線資料","Directory_Persistent":"裝置已允許持久儲存，清除網站資料仍會移除名單。","Directory_Temporary":"未確認持久儲存，裝置可能自動清除離線資料。","Directory_Changed":"本機版本已變更，請重新開啟通訊錄。","Directory_Checking":"正在驗證離線資料…","Directory_Blocked":"請使用支援加密及離線儲存的瀏覽器，透過 HTTPS 網站開啟。","Build_Prompt":"請輸入共用長密碼（至少 16 字元，輸入不顯示）","Build_Confirm":"請再次輸入密碼","Build_Length":"請輸入至少 16 個字元的長密碼，上限 512 個 UTF-16 單位。","Build_Cancelled":"未完成密碼輸入。","Build_Mismatch":"兩次密碼不一致。","Build_Size":"加密檔超過 50 MiB，請減少資料量。"},"en-US":{"Directory_Title":"Employee directory","Directory_Skip":"Skip to directory search","Directory_Subtitle":"Find the people you need, on your phone.","Directory_Language":"Interface language","Directory_Search":"Search contacts","Directory_SearchPlaceholder":"Name, department, phone or email","Directory_Clear":"Clear search","Directory_Department":"Department","Directory_AllDepartments":"All departments","Directory_Count":"{shown} / {total} contacts","Directory_More":"Show more contacts","Directory_EmptyTitle":"No matching contacts","Directory_EmptyBody":"Try another keyword or choose all departments.","Directory_EmptyReset":"Reset search and filters","Directory_NoContacts":"No contacts in this version","Directory_NoContactsBody":"Ask the directory maintainer for an updated copy.","Directory_Demo":"Using the sample file.","Directory_Detail":"Contact details","Directory_Close":"Close contact details","Directory_UserNo":"Employee ID","Directory_CName":"Chinese name","Directory_EName":"English name","Directory_Phone":"Mobile","Directory_Email":"Email","Directory_Office":"Office","Directory_DeptNo":"Department code","Directory_NotProvided":"Not provided","Directory_Call":"Call","Directory_SendMail":"Write email","Directory_BackToTop":"Back to top","Directory_BuiltAt":"Data generated {date}","Directory_Version":"Version {version} · {release}","Directory_Snapshot":"Encrypted directory. Locks after 5 minutes of inactivity.","Directory_Help":"Install and update","Directory_HelpAndroid":"Android: in Chrome, install the app or add it to your home screen. Stay online, open from the home screen and verify offline data.","Directory_HelpIOS":"iPhone: in Safari, choose Share, then Add to Home Screen. Stay online, reopen from the home screen and verify offline data.","Directory_HelpUpdate":"After the maintainer publishes a new version, select Download update to download the complete directory. Use your company-approved download address.","Directory_HelpNetwork":"Initial PWA installation and updates need a connection. Your browser may still check the app version. Downloaded directories cannot be reliably revoked remotely.","Directory_LocalFile":"Install over HTTPS. A standalone HTML file cannot unlock the directory.","Directory_Install":"Install on phone","Directory_Download":"Download update","Directory_Downloading":"Downloading…","Directory_Preparing":"Preparing offline access…","Directory_Ready":"Local version and offline files verified. Reopen from the home screen in airplane mode and unlock to confirm.","Directory_Unavailable":"Offline data is incomplete. Retry online or contact the maintainer if the site is closed.","Directory_UpdateFailed":"Update could not be confirmed. Verify offline data and check the source.","Directory_Latest":"You have the latest version available from this download source.","Directory_InstallFailed":"Installation could not be started. Use your browser menu to add the app to your home screen.","Directory_LoadFailed":"The directory could not be loaded. Obtain a complete copy of the file.","Directory_NoScript":"Enable JavaScript to search this directory.","Directory_Passphrase":"Shared passphrase","Directory_Unlock":"Unlock directory","Directory_Unlocking":"Unlocking…","Directory_Lock":"Lock now","Directory_Expired":"Locked after 5 minutes of inactivity. Unlock again to continue.","Directory_Wrong":"Incorrect passphrase or unreadable data. Check and retry.","Directory_Verify":"Verify offline data","Directory_Persistent":"Persistent storage granted. Clearing site data still removes the directory.","Directory_Temporary":"Persistent storage is not confirmed. Your device may remove offline data.","Directory_Changed":"The stored version has changed. Reopen the directory.","Directory_Checking":"Verifying offline data…","Directory_Blocked":"Use HTTPS and a browser with encryption and offline storage support.","Build_Prompt":"Enter a shared passphrase (at least 16 characters, hidden)","Build_Confirm":"Repeat the passphrase","Build_Length":"Use at least 16 characters and at most 512 UTF-16 units.","Build_Cancelled":"Passphrase entry cancelled.","Build_Mismatch":"Passphrases do not match.","Build_Size":"Encrypted file exceeds 50 MiB. Reduce the directory size."}}</script>
+  <script>
+    'use strict';
+    (() => {
+      try {
+        const snapshot = JSON.parse(document.getElementById('snapshot').textContent);
+        const messages = JSON.parse(document.getElementById('messages').textContent);
+        const element = id => document.getElementById(id);
+        let records = [];
+        let indexed = [];
+        let unlocked = false;
+        let ready = false;
+        let unlocking = false;
+        let generation = 0;
+        let expiresAt = 0;
+        let lockTimer;
+        let noticeKey = '';
+        let storageKey = '';
+        let language = 'zh-TW';
+        try { language = localStorage.getItem('directory-language') || language; } catch { /* 儲存空間受限時仍可查詢，語系僅不保留。 */ }
+        if (!Object.hasOwn(messages, language)) language = 'zh-TW';
+        let pageSize = 50;
+        let selected = null;
+        let activeWorker = null;
+        let installPrompt = null;
+        let statusKey = 'Directory_Preparing';
+        let busy = false;
+        let searchTimer;
+        const normalize = value => value.normalize('NFKC').toLocaleLowerCase('en-US');
+        /** 每次解鎖建立索引，只有切換語系才重新排序。 */
+        function sortIndex() {
+          const collator = new Intl.Collator(language);
+          indexed.sort((a, b) => collator.compare(displayName(a.record), displayName(b.record)));
+        }
+
+        /** 以整句資源與佔位符產生文字，避免翻譯片段拼接破壞語序。 */
+        function text(key, values = {}) {
+          return (messages[language][key] || messages['zh-TW'][key] || key).replace(/\{(\w+)\}/g, (match, name) => values[name] ?? match);
+        }
+
+        /** 從資料建立文字節點，絕不把員工欄位當成 HTML 解讀。 */
+        function node(tag, className, value) {
+          const result = document.createElement(tag);
+          if (className) result.className = className;
+          if (value !== undefined) result.textContent = value;
+          return result;
+        }
+
+        /** 姓名依語系優先顯示，缺少翻譯時保留來源資料。 */
+        function displayName(record) { return (language === 'en-US' ? record.EName || record.CName : record.CName || record.EName) || record.UserNo; }
+        function otherName(record) { return language === 'en-US' ? record.CName : record.EName; }
+        function departmentKey(record) { return JSON.stringify([record.DeptNo, record.DeptCName]); }
+        function initial(record) { return Array.from(displayName(record))[0].toLocaleUpperCase(language); }
+
+        /** 保留目前篩選並重建選項；不同部門代碼不因名稱相同而合併。 */
+        function renderDepartments() {
+          const select = element('department');
+          const previous = select.value;
+          select.replaceChildren(new Option(text('Directory_AllDepartments'), ''));
+          const departments = new Map();
+          for (const entry of indexed) departments.set(entry.department, entry.record);
+          const collator = new Intl.Collator(language);
+          for (const [key, record] of [...departments].sort((a, b) => collator.compare(a[1].DeptCName || a[1].DeptNo, b[1].DeptCName || b[1].DeptNo))) {
+            const label = record.DeptCName || record.DeptNo || text('Directory_NotProvided');
+            select.add(new Option(record.DeptNo && record.DeptCName ? `${label} · ${record.DeptNo}` : label, key));
+          }
+          select.value = previous;
+        }
+
+        /** 搜尋全欄位，畫面分批呈現最多 50 筆，避免大型名單一次建立過多 DOM。 */
+        function renderContacts() {
+          const query = normalize(element('search').value.trim());
+          const department = element('department').value;
+          const filtered = !department && !query ? indexed : indexed.filter(entry => (!department || entry.department === department) && entry.text.includes(query));
+          const fragment = document.createDocumentFragment();
+          for (const { record } of filtered.slice(0, pageSize)) {
+            const row = node('li');
+            const button = node('button', 'contact');
+            button.type = 'button';
+            const avatar = node('span', 'avatar', initial(record));
+            avatar.setAttribute('aria-hidden', 'true');
+            const identity = node('span', 'identity');
+            identity.append(node('span', 'name', displayName(record)));
+            if (otherName(record) && otherName(record) !== displayName(record)) identity.append(node('span', 'alternate', otherName(record)));
+            identity.append(node('span', 'context', [record.DeptCName || record.DeptNo, record.Office].filter(Boolean).join(' · ') || text('Directory_NotProvided')));
+            const arrow = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+            arrow.setAttribute('viewBox', '0 0 24 24'); arrow.setAttribute('aria-hidden', 'true');
+            const path = document.createElementNS('http://www.w3.org/2000/svg', 'path'); path.setAttribute('d', 'm9 5 7 7-7 7'); arrow.append(path);
+            button.append(avatar, identity, arrow);
+            button.addEventListener('click', () => openContact(record));
+            row.append(button); fragment.append(row);
+          }
+          element('contacts').replaceChildren(fragment);
+          element('count').textContent = text('Directory_Count', { shown: filtered.length, total: records.length });
+          element('clear').hidden = !element('search').value;
+          element('more').hidden = filtered.length <= pageSize;
+          element('more').textContent = text('Directory_More');
+          element('empty').hidden = filtered.length !== 0;
+          element('empty-title').textContent = text(records.length ? 'Directory_EmptyTitle' : 'Directory_NoContacts');
+          element('empty-body').textContent = text(records.length ? 'Directory_EmptyBody' : 'Directory_NoContactsBody');
+          element('reset').hidden = records.length === 0;
+        }
+
+        /** 在可鍵盤操作的原生 dialog 顯示八個來源欄位；只有安全的電話與 Email 才建立連結。 */
+        function renderDetail() {
+          if (!selected) return;
+          element('detail-name').textContent = displayName(selected);
+          element('detail-avatar').textContent = initial(selected);
+          element('detail-subtitle').textContent = [selected.DeptCName || selected.DeptNo, selected.Office].filter(Boolean).join(' · ');
+          const fields = [['CName','Directory_CName'],['EName','Directory_EName'],['UserNo','Directory_UserNo'],['UserPhone','Directory_Phone'],['Email','Directory_Email'],['Office','Directory_Office'],['DeptNo','Directory_DeptNo'],['DeptCName','Directory_Department']];
+          const fragment = document.createDocumentFragment();
+          for (const [key, label] of fields) {
+            const field = node('div', 'field');
+            const value = selected[key];
+            const description = node('dd');
+            let href;
+            if (key === 'Email' && value) href = `mailto:${encodeURIComponent(value)}`;
+            if (key === 'UserPhone') {
+              // 僅對保守判定為單一號碼的內容提供撥號；空白、多組完整號碼與分機原文仍可閱讀。
+              const phone = value.replace(/[().-]/g, '');
+              const completeNumbers = (value.match(/[0-9]+/g) || []).filter(group => group.length >= 7);
+              if (/^\+?[0-9().-]+$/.test(value) && /^\+?[0-9]{7,15}$/.test(phone) && completeNumbers.length <= 1) href = `tel:${phone}`;
+            }
+            if (href) {
+              const link = node('a', '', value); link.href = href;
+              link.setAttribute('aria-label', `${text(key === 'Email' ? 'Directory_SendMail' : 'Directory_Call')}: ${value}`);
+              description.append(link);
+            } else description.textContent = value || text('Directory_NotProvided');
+            field.append(node('dt', '', text(label)), description); fragment.append(field);
+          }
+          element('detail-fields').replaceChildren(fragment);
+        }
+
+        function openContact(record) { selected = record; renderDetail(); element('detail').showModal(); }
+
+        /** 介面翻譯集中於資源，時間以使用者語系及手機時區顯示。 */
+        function renderLanguage() {
+          document.documentElement.lang = language;
+          document.title = text('Directory_Title');
+          element('language').value = language;
+          for (const target of document.querySelectorAll('[data-i18n]')) target.textContent = text(target.dataset.i18n);
+          element('search').placeholder = text('Directory_SearchPlaceholder');
+          element('clear').setAttribute('aria-label', text('Directory_Clear'));
+          element('close').setAttribute('aria-label', text('Directory_Close'));
+          element('built-at').textContent = text('Directory_BuiltAt', { date: new Intl.DateTimeFormat(language, { dateStyle:'medium', timeStyle:'short' }).format(new Date(snapshot.builtAt)) });
+          element('version').textContent = text('Directory_Version', { version:snapshot.version, release:snapshot.release.slice(0, 8) });
+          element('offline-status').textContent = text(statusKey);
+          element('storage-status').textContent = storageKey ? text(storageKey) : '';
+          element('notice').textContent = noticeKey ? text(noticeKey) : '';
+          syncButtons();
+          if (unlocked) { sortIndex(); renderDepartments(); renderContacts(); renderDetail(); }
+        }
+
+        function syncButtons() {
+          element('submit').disabled = !ready || unlocking || busy;
+          element('submit').textContent = text(unlocking ? 'Directory_Unlocking' : 'Directory_Unlock');
+          element('passphrase').disabled = unlocking;
+          element('verify').disabled = element('update').disabled = busy || unlocking;
+          element('update').textContent = text(busy && statusKey === 'Directory_Downloading' ? 'Directory_Downloading' : 'Directory_Download');
+        }
+
+        function showDirectory(show) {
+          unlocked = show;
+          element('directory').hidden = element('lock').hidden = document.querySelector('.skip').hidden = !show;
+          element('unlock').hidden = show;
+        }
+
+        /** 清除所有可查詢的資料及明細、搜尋、篩選，令尚未完成的解密結果失效。 */
+        function lock(reason = '') {
+          generation++;
+          clearTimeout(lockTimer);
+          clearTimeout(searchTimer);
+          showDirectory(false);
+          unlocking = false;
+          records = [];
+          indexed = [];
+          selected = null;
+          pageSize = 50;
+          element('detail').close();
+          for (const id of ['detail-name','detail-avatar','detail-subtitle','detail-fields','department','contacts','count']) {
+            element(id).replaceChildren();
+          }
+          element('search').value = element('passphrase').value = '';
+          noticeKey = reason;
+          element('notice').textContent = reason ? text(reason) : '';
+          syncButtons();
+          if (!document.hidden) element('passphrase').focus();
+        }
+
+        /** 手機可能暫停背景計時器，回前景和任何操作前均以期限重新判斷。 */
+        function checkExpiry() {
+          const remaining = expiresAt - Date.now();
+          if (unlocked && (remaining <= 0 || remaining > 300000)) { lock('Directory_Expired'); return true; }
+          return false;
+        }
+
+        function expireWhenDue() {
+          if (unlocked && !checkExpiry()) lockTimer = setTimeout(expireWhenDue, Math.max(1, expiresAt - Date.now()));
+        }
+
+        function recordActivity(event) {
+          if (!unlocked || document.hidden) return;
+          if (event && checkExpiry()) { event.stopImmediatePropagation(); return; }
+          if (event && !event.isTrusted) return;
+          expiresAt = Date.now() + 300000;
+          clearTimeout(lockTimer);
+          lockTimer = setTimeout(expireWhenDue, 300000);
+        }
+
+        for (const type of ['pointerdown','keydown','input','click','wheel','touchmove']) {
+          document.addEventListener(type, recordActivity, { capture:true, passive:true });
+        }
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) checkExpiry();
+          document.documentElement.classList.toggle('concealed', document.hidden);
+          if (document.hidden && !unlocked) lock();
+        });
+        window.addEventListener('pageshow', checkExpiry);
+        window.addEventListener('pagehide', () => lock());
+        element('lock').addEventListener('click', () => lock());
+
+        /** 只從已接管本頁的離線快取取密文，核對目前入口檔版本後再解密。 */
+        async function readEncrypted() {
+          if (!navigator.serviceWorker.controller) throw new Error('NOT_CONTROLLED');
+          const response = await fetch('./employees.enc', { cache:'no-store', redirect:'error' });
+          if (!response.ok) throw new Error('NOT_CACHED');
+          const bytes = new Uint8Array(await response.arrayBuffer());
+          const digest = await crypto.subtle.digest('SHA-256', bytes);
+          const hex = Array.from(new Uint8Array(digest), value => value.toString(16).padStart(2, '0')).join('');
+          if (hex !== snapshot.hashes['employees.enc']) throw new Error('WRONG_VERSION');
+          return bytes;
+        }
+
+        async function decryptContacts(bytes, secret) {
+          const material = await crypto.subtle.importKey('raw', secret, 'PBKDF2', false, ['deriveKey']);
+          const key = await crypto.subtle.deriveKey(
+            { name:'PBKDF2', hash:'SHA-256', salt:bytes.subarray(0, 16), iterations:600000 },
+            material, { name:'AES-GCM', length:256 }, false, ['decrypt']
+          );
+          const plain = await crypto.subtle.decrypt({ name:'AES-GCM', iv:bytes.subarray(16, 28) }, key, bytes.subarray(28));
+          try { return JSON.parse(new TextDecoder('utf-8', { fatal:true }).decode(plain)); }
+          finally { new Uint8Array(plain).fill(0); }
+        }
+
+        element('unlock').addEventListener('submit', async event => {
+          event.preventDefault();
+          if (!ready || unlocked || unlocking || busy) return;
+          const attempt = ++generation;
+          const secret = new TextEncoder().encode(element('passphrase').value);
+          element('passphrase').value = '';
+          noticeKey = element('notice').textContent = '';
+          unlocking = true;
+          syncButtons();
+          let bytes;
+          try {
+            bytes = await readEncrypted();
+            if (attempt !== generation) return;
+            const contacts = await decryptContacts(bytes, secret);
+            if (attempt !== generation || document.hidden) return;
+            records = contacts;
+            indexed = records.map(record => ({ record, department:departmentKey(record), text:normalize(Object.values(record).join(' ')) }));
+            showDirectory(true);
+            renderLanguage();
+            recordActivity();
+            element('search').focus();
+          } catch {
+            if (attempt !== generation) return;
+            if (!bytes) { ready = false; setStatus('Directory_Unavailable'); }
+            lock(bytes ? 'Directory_Wrong' : '');
+          } finally {
+            secret.fill(0);
+            if (attempt === generation) { unlocking = false; syncButtons(); }
+          }
+        });
+
+        /** 與同源 Worker 通訊設定逾時，失敗不清空畫面或舊名單。 */
+        function requestWorker(type) {
+          return new Promise((resolve, reject) => {
+            const channel = new MessageChannel();
+            const finish = (error, value) => { clearTimeout(timeout); channel.port1.close(); error ? reject(error) : resolve(value); };
+            const timeout = setTimeout(() => finish(new Error('TIMEOUT')), 35000);
+            channel.port1.onmessage = event => event.data?.ok ? finish(null, event.data) : finish(new Error('DOWNLOAD_FAILED'));
+            try { (navigator.serviceWorker.controller || activeWorker).postMessage({ type }, [channel.port2]); } catch (error) { finish(error); }
+          });
+        }
+
+        function setStatus(key) { statusKey = key; element('offline-status').textContent = text(key); }
+
+        async function showPersistence(request) {
+          let granted = false;
+          try {
+            granted = await navigator.storage?.persisted?.();
+            if (request && !granted) granted = await navigator.storage?.persist?.();
+          } catch { /* 私密瀏覽或權限限制不影響一般快取。 */ }
+          storageKey = granted ? 'Directory_Persistent' : 'Directory_Temporary';
+          element('storage-status').textContent = text(storageKey);
+        }
+
+        /** 不接受與目前畫面不同的離線版本，避免儲存完成提示指向另一份名單。 */
+        async function checkOffline(type) {
+          if (busy || unlocking) return;
+          const updating = type === 'DOWNLOAD_UPDATE';
+          busy = true;
+          setStatus(updating ? 'Directory_Downloading' : 'Directory_Checking');
+          syncButtons();
+          try {
+            const result = await requestWorker(type);
+            if (result.release !== snapshot.release) {
+              ready = false;
+              lock();
+              setStatus('Directory_Changed');
+              if (updating) location.reload();
+              return;
+            }
+            ready = true;
+            setStatus(updating ? 'Directory_Latest' : 'Directory_Ready');
+          } catch {
+            if (!updating) ready = false;
+            setStatus(updating ? 'Directory_UpdateFailed' : 'Directory_Unavailable');
+          } finally {
+            busy = false;
+            syncButtons();
+          }
+        }
+
+        /** 第一次開啟才準備離線快照；已有快照時 Worker 不會重新下載名單。 */
+        async function setupOffline() {
+          if (location.protocol === 'file:') { setStatus('Directory_LocalFile'); return; }
+          if (!window.isSecureContext || !crypto.subtle || !('serviceWorker' in navigator)) { setStatus('Directory_Blocked'); return; }
+          try {
+            // 關站後已有的 Worker 仍可用，不讓重新註冊的網路失敗中斷離線解鎖。
+            const scope = new URL('./', location.href).href;
+            const existing = await navigator.serviceWorker.getRegistration(scope);
+            if (existing?.scope !== scope || !existing.active) await navigator.serviceWorker.register('./sw.js', { scope:'./' });
+            let timer;
+            const registration = await Promise.race([
+              navigator.serviceWorker.ready,
+              new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('WORKER_TIMEOUT')), 12000); })
+            ]).finally(() => clearTimeout(timer));
+            if (registration.scope !== scope) throw new Error('WRONG_SCOPE');
+            activeWorker = registration.active;
+            if (!navigator.serviceWorker.controller) {
+              await new Promise((resolve, reject) => {
+                const timeout = setTimeout(() => reject(new Error('CONTROL_TIMEOUT')), 10000);
+                navigator.serviceWorker.addEventListener('controllerchange', () => { clearTimeout(timeout); resolve(); }, { once:true });
+              });
+            }
+            element('update').hidden = element('verify').hidden = false;
+            void showPersistence(false);
+            await checkOffline('PREPARE_OFFLINE');
+            const manifest = node('link'); manifest.rel = 'manifest'; manifest.href = './manifest.webmanifest'; document.head.append(manifest);
+            const icon = node('link'); icon.rel = 'apple-touch-icon'; icon.href = './icon-192.png'; document.head.append(icon);
+          } catch {
+            setStatus('Directory_Unavailable');
+          }
+        }
+
+        element('demo').hidden = !snapshot.demo;
+        element('language').addEventListener('change', event => {
+          language = event.target.value;
+          try { localStorage.setItem('directory-language', language); } catch { /* 無法保存偏好不影響查詢。 */ }
+          renderLanguage();
+        });
+        element('search').addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(() => { pageSize = 50; renderContacts(); }, 80); });
+        element('department').addEventListener('change', () => { pageSize = 50; renderContacts(); });
+        element('clear').addEventListener('click', () => { element('search').value = ''; pageSize = 50; renderContacts(); element('search').focus(); });
+        element('reset').addEventListener('click', () => { element('search').value = ''; element('department').value = ''; pageSize = 50; renderContacts(); element('search').focus(); });
+        element('more').addEventListener('click', () => { pageSize += 50; renderContacts(); });
+        element('close').addEventListener('click', () => element('detail').close());
+        element('detail').addEventListener('click', event => { if (event.target === element('detail')) { const rect = element('detail').getBoundingClientRect(); if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) element('detail').close(); } });
+        element('update').addEventListener('click', () => checkOffline('DOWNLOAD_UPDATE'));
+        element('verify').addEventListener('click', () => {
+          void showPersistence(true);
+          void checkOffline('VERIFY_OFFLINE');
+        });
+        window.addEventListener('beforeinstallprompt', event => { event.preventDefault(); installPrompt = event; element('install').hidden = false; });
+        window.addEventListener('appinstalled', () => { installPrompt = null; element('install').hidden = true; });
+        element('install').addEventListener('click', async () => {
+          if (!installPrompt) return;
+          try { await installPrompt.prompt(); await installPrompt.userChoice; } catch { setStatus('Directory_InstallFailed'); }
+          finally { installPrompt = null; element('install').hidden = true; }
+        });
+        renderLanguage();
+        void setupOffline();
+      } catch {
+        document.getElementById('app').hidden = true;
+        document.getElementById('fatal').hidden = false;
+      }
+    })();
+  </script>
+</body>
+</html>

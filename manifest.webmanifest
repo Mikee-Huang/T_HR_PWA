@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "員工通訊錄",
+  "short_name": "員工通訊錄",
+  "description": "名單已加密，閒置 5 分鐘後自動上鎖。",
+  "lang": "zh-TW",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
